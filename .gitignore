@@ -1,0 +1,21 @@
+
+# Dependencias de Node.js
+node_modules/
+
+# Variables de entorno locales
+.env
+.env.*
+!.env.example
+
+# Archivos de registro
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Carpetas generadas
+dist/
+build/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
