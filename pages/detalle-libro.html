@@ -1,57 +1,140 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Detalle del libro | Oliva &amp; Pergamino</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Raleway:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="../assets/css/styles.css">
-</head>
-<body>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Detalle del libro | Oliva &amp; Pergamino</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Raleway:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+        />
+        <link rel="stylesheet" href="../assets/css/styles.css" />
+    </head>
+    <body>
+        <header class="main-header">
+            <div class="header-container">
+                <a href="../index.html" class="brand"
+                    ><span class="brand-icon"
+                        ><i class="fa-solid fa-book-open"></i></span
+                    ><span>Oliva <strong>&amp;</strong> Pergamino</span></a
+                >
+                <nav class="main-nav">
+                    <a href="catalogo.html">Explorar libros</a>
+                    <a href="historial.html">Mi biblioteca</a>
+                    <a href="comunidad.html">Comunidad</a>
+                </nav>
+                <div class="header-actions">
+                    <a class="btn-text" href="perfil.html"
+                        ><i class="fa-regular fa-user"></i> Mi perfil</a
+                    >
+                    <a class="btn-primary" href="login.html">Cerrar sesión</a>
+                </div>
+            </div>
+        </header>
 
-<header class="main-header">
-  <div class="header-container">
-    <a href="../index.html" class="brand"><span class="brand-icon"><i class="fa-solid fa-book-open"></i></span><span>Oliva <strong>&amp;</strong> Pergamino</span></a>
-    <nav class="main-nav">
-      <a href="catalogo.html">Explorar libros</a>
-      <a href="historial.html">Mi biblioteca</a>
-      <a href="comunidad.html">Comunidad</a>
-    </nav>
-    <div class="header-actions">
-      <a class="btn-text" href="perfil.html"><i class="fa-regular fa-user"></i> Mi perfil</a>
-      <a class="btn-primary" href="login.html">Cerrar sesión</a>
-    </div>
-  </div>
-</header>
+        <main class="page-container">
+            <nav class="breadcrumb">
+                <a href="catalogo.html">Catálogo</a
+                ><i class="fa-solid fa-chevron-right"></i
+                ><span>Detalle del libro</span>
+            </nav>
+            <section class="book-detail-layout">
+                <div class="book-detail-cover">
+                    <img
+                        src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=700"
+                        alt="Portada del libro"
+                    />
+                </div>
+                <div class="book-detail-content">
+                    <span class="section-eyebrow"
+                        >FICCIÓN · LECTURA DESTACADA</span
+                    >
+                    <h1>El nombre de una gran historia</h1>
+                    <p class="book-author">
+                        Por <a href="#">Nombre del autor</a>
+                    </p>
+                    <div class="book-rating">
+                        <span aria-label="Calificación de ejemplo">★★★★★</span
+                        ><strong>4.8</strong
+                        ><small>Calificación de lectores</small>
+                    </div>
+                    <p class="book-synopsis">
+                        Cada libro guarda un universo. En esta historia, los
+                        personajes emprenden un viaje que los llevará a
+                        descubrir secretos, tomar decisiones y mirar el mundo
+                        desde otra perspectiva. Esta descripción es provisional
+                        y se sustituirá por la información registrada en el
+                        catálogo.
+                    </p>
+                    <div class="book-metadata">
+                        <div>
+                            <small>PUBLICACIÓN</small><strong>2024</strong>
+                        </div>
+                        <div><small>PÁGINAS</small><strong>320</strong></div>
+                        <div><small>GÉNERO</small><strong>Ficción</strong></div>
+                    </div>
+                    <div class="detail-actions">
+                        <button class="btn-primary" type="button">
+                            <i class="fa-solid fa-bookmark"></i> Guardar en
+                            pendientes</button
+                        ><button class="btn-secondary" type="button">
+                            <i class="fa-regular fa-heart"></i> Añadir a
+                            favoritos
+                        </button>
+                    </div>
+                    <a href="#" class="link-arrow"
+                        >Leer PDF
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i
+                    ></a>
+                </div>
+            </section>
+            <section class="reviews-section">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">VOCES LECTORAS</span>
+                        <h2>Opiniones sobre este libro</h2>
+                    </div>
+                </div>
+                <form id="reviewForm" class="review-form">
+                    <label for="comentario">Comparte tu opinión</label
+                    ><textarea
+                        id="comentario"
+                        rows="4"
+                        placeholder="¿Qué te pareció esta lectura?"
+                    ></textarea>
+                    <div class="review-form-bottom">
+                        <label for="calificacion">Tu calificación</label
+                        ><select id="calificacion">
+                            <option value="5">5 estrellas</option>
+                            <option value="4">4 estrellas</option>
+                            <option value="3">3 estrellas</option>
+                            <option value="2">2 estrellas</option>
+                            <option value="1">1 estrella</option></select
+                        ><button type="submit" class="btn-primary">
+                            Publicar reseña
+                        </button>
+                    </div>
+                </form>
+                <div id="listaResenas" class="review-list">
+                    <p class="empty-message">
+                        Todavía no hay reseñas. ¡Puedes ser la primera persona
+                        en compartir su opinión!
+                    </p>
+                </div>
+            </section>
+        </main>
 
-<main class="page-container">
-  <nav class="breadcrumb"><a href="catalogo.html">Catálogo</a><i class="fa-solid fa-chevron-right"></i><span>Detalle del libro</span></nav>
-  <section class="book-detail-layout">
-    <div class="book-detail-cover"><img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=700" alt="Portada del libro"></div>
-    <div class="book-detail-content">
-      <span class="section-eyebrow">FICCIÓN · LECTURA DESTACADA</span>
-      <h1>El nombre de una gran historia</h1>
-      <p class="book-author">Por <a href="#">Nombre del autor</a></p>
-      <div class="book-rating"><span aria-label="Calificación de ejemplo">★★★★★</span><strong>4.8</strong><small>Calificación de lectores</small></div>
-      <p class="book-synopsis">Cada libro guarda un universo. En esta historia, los personajes emprenden un viaje que los llevará a descubrir secretos, tomar decisiones y mirar el mundo desde otra perspectiva. Esta descripción es provisional y se sustituirá por la información registrada en el catálogo.</p>
-      <div class="book-metadata"><div><small>PUBLICACIÓN</small><strong>2024</strong></div><div><small>PÁGINAS</small><strong>320</strong></div><div><small>GÉNERO</small><strong>Ficción</strong></div></div>
-      <div class="detail-actions"><button class="btn-primary" type="button"><i class="fa-solid fa-bookmark"></i> Guardar en pendientes</button><button class="btn-secondary" type="button"><i class="fa-regular fa-heart"></i> Añadir a favoritos</button></div>
-      <a href="#" class="link-arrow">Leer PDF <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-    </div>
-  </section>
-  <section class="reviews-section">
-    <div class="section-heading"><div><span class="section-eyebrow">VOCES LECTORAS</span><h2>Opiniones sobre este libro</h2></div></div>
-    <form id="reviewForm" class="review-form"><label for="comentario">Comparte tu opinión</label><textarea id="comentario" rows="4" placeholder="¿Qué te pareció esta lectura?"></textarea><div class="review-form-bottom"><label for="calificacion">Tu calificación</label><select id="calificacion"><option value="5">5 estrellas</option><option value="4">4 estrellas</option><option value="3">3 estrellas</option><option value="2">2 estrellas</option><option value="1">1 estrella</option></select><button type="submit" class="btn-primary">Publicar reseña</button></div></form>
-    <div id="listaResenas" class="review-list"><p class="empty-message">Todavía no hay reseñas. ¡Puedes ser la primera persona en compartir su opinión!</p></div>
-  </section>
-</main>
-
-<footer class="main-footer">
-  <div class="footer-bottom"><span>© 2026 Oliva &amp; Pergamino.</span><span>Cultivando historias, conectando lectores.</span></div>
-</footer>
-
-</body>
+        <footer class="main-footer">
+            <div class="footer-bottom">
+                <span>© 2026 Oliva &amp; Pergamino.</span
+                ><span>Cultivando historias, conectando lectores.</span>
+            </div>
+        </footer>
+    </body>
 </html>
