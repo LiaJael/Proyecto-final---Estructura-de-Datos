@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi perfil | Oliva &amp; Pergamino</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Raleway:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+
+<header class="main-header">
+  <div class="header-container">
+    <a href="../index.html" class="brand"><span class="brand-icon"><i class="fa-solid fa-book-open"></i></span><span>Oliva <strong>&amp;</strong> Pergamino</span></a>
+    <nav class="main-nav">
+      <a href="catalogo.html">Explorar libros</a>
+      <a href="historial.html">Mi biblioteca</a>
+      <a href="comunidad.html">Comunidad</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn-text" href="perfil.html"><i class="fa-regular fa-user"></i> Mi perfil</a>
+      <a class="btn-primary" href="login.html">Cerrar sesión</a>
+    </div>
+  </div>
+</header>
+
+<main class="page-container">
+  <section class="profile-cover"><div class="profile-cover-copy"><span class="section-eyebrow">UN ESPACIO PROPIO</span><h1>Tu historia como <em>lector.</em></h1><p>Cada lectura deja una huella. Este es el lugar para reunirlas.</p></div></section>
+  <section class="profile-layout">
+    <aside class="profile-card content-card">
+      <div class="avatar-placeholder"><i class="fa-regular fa-user"></i></div>
+      <h2 id="nombrePerfil">Nombre del lector</h2><p id="correoPerfil">lector@ejemplo.com</p>
+      <p class="profile-bio" id="biografiaActual">“Siempre hay un libro esperando el momento perfecto para ser leído.”</p>
+      <div class="profile-numbers"><div><strong id="seguidoresPerfil">0</strong><span>Seguidores</span></div><div><strong id="siguiendoPerfil">0</strong><span>Siguiendo</span></div><div><strong id="leidosPerfil">0</strong><span>Leídos</span></div></div>
+      <a href="historial.html" class="btn-secondary btn-full">Ver mi biblioteca</a>
+    </aside>
+    <section class="profile-main">
+      <form id="perfilForm" class="content-card"><span class="section-eyebrow">IDENTIDAD LECTORA</span><h2>Información de perfil</h2>
+        <div class="form-group"><label for="nombrePublico">Nombre visible</label><input type="text" id="nombrePublico" placeholder="¿Cómo te llamamos?"></div>
+        <div class="form-group"><label for="biografia">Sobre mí</label><textarea id="biografia" rows="3" placeholder="Cuéntanos un poco sobre ti y tus lecturas..."></textarea></div>
+        <div class="form-group"><label for="avatarUrl">Fotografía (URL)</label><input type="url" id="avatarUrl" placeholder="https://..."></div>
+        <button type="submit" class="btn-primary">Guardar cambios</button>
+      </form>
+      <form id="interesesForm" class="content-card"><span class="section-eyebrow">TU UNIVERSO LITERARIO</span><h2>Mis preferencias</h2><p>Selecciona los géneros que más disfrutas.</p>
+        <div class="interest-options">
+          <label><input type="checkbox" name="intereses" value="Romance"> Romance</label><label><input type="checkbox" name="intereses" value="Fantasía"> Fantasía</label><label><input type="checkbox" name="intereses" value="Misterio"> Misterio</label><label><input type="checkbox" name="intereses" value="Ciencia"> Ciencia</label><label><input type="checkbox" name="intereses" value="Historia"> Historia</label><label><input type="checkbox" name="intereses" value="Literatura"> Literatura</label>
+        </div>
+        <div class="form-group"><label for="autoresFavoritos">Autores favoritos</label><input type="text" id="autoresFavoritos" placeholder="Separa los nombres con comas"></div>
+        <button type="submit" class="btn-primary">Guardar preferencias</button>
+      </form>
+    </section>
+  </section>
+</main>
+
+<footer class="main-footer">
+  <div class="footer-bottom"><span>© 2026 Oliva &amp; Pergamino.</span><span>Cultivando historias, conectando lectores.</span></div>
+</footer>
+
+</body>
+</html>
