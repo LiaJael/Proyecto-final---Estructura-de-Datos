@@ -29,7 +29,7 @@
 
 <main class="page-container">
   <section class="page-intro page-intro-row"><div><span class="section-eyebrow">CURADURÍA LITERARIA</span><h1>Gestión de <em>libros.</em></h1><p>Registra y organiza los títulos que forman parte de nuestra biblioteca.</p></div><a href="#formularioLibro" class="btn-primary"><i class="fa-solid fa-plus"></i> Publicar libro</a></section>
-  <section class="management-stats"><article><i class="fa-solid fa-book"></i><div><strong id="totalLibros">—</strong><span>Libros registrados</span></div></article><article><i class="fa-solid fa-tags"></i><div><strong id="totalCategorias">—</strong><span>Categorías</span></div></article><article><i class="fa-solid fa-circle-check"></i><div><strong id="librosActivos">—</strong><span>Disponibles</span></div></article></section>
+  <section class="management-stats"><article><i class="fa-solid fa-book"></i><div><strong id="totalLibros">—</strong><span>Libros registrados</span></div></article><article><i class="fa-solid fa-tags"></i><div><strong id="totalCategorias">—</strong><span>Categorías</span></div></article><article><i class="fa-solid fa-circle-check"></i><div><strong id="librosConRecurso">—</strong><span>Con recurso digital</span></div></article></section>
   <section class="management-layout">
     <form id="formularioLibro" class="content-card">
       <span class="section-eyebrow">NUEVO REGISTRO</span><h2>Agregar un libro</h2>
@@ -50,6 +50,10 @@
 <footer class="main-footer">
   <div class="footer-bottom"><span>© 2026 Oliva &amp; Pergamino.</span><span>Cultivando historias, conectando lectores.</span></div>
 </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module" src="../js/controllers/librosController.js"></script>
+
 
 </body>
 </html>

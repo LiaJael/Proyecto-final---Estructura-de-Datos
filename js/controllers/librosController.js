@@ -1,0 +1,241 @@
+import {
+    obtenerGeneros,
+    obtenerLibros,
+    crearLibro,
+    actualizarLibro,
+    eliminarLibro,
+    obtenerUsuarioActual
+} from "../services/libroService.js";
+
+const formulario = document.getElementById("formularioLibro");
+
+if (formulario) {
+    const campoId = document.getElementById("libroId");
+    const campoGenero = document.getElementById("generoLibro");
+    const tabla = document.getElementById("tablaLibros");
+    const busqueda = document.getElementById("buscarGestion");
+    const botonGuardar = formulario.querySelector('button[type="submit"]');
+    const tituloFormulario = formulario.querySelector("h2");
+
+    let libros = [];
+    let generos = [];
+    let usuarioId = null;
+
+    function mostrarMensaje(titulo, mensaje, tipo = "info") {
+        if (window.Swal?.fire) {
+            window.Swal.fire({ icon: tipo, title: titulo, text: mensaje });
+        } else {
+            window.alert(`${titulo}\n${mensaje}`);
+        }
+    }
+
+    function crearCelda(texto) {
+        const celda = document.createElement("td");
+        celda.textContent = texto ?? "—";
+        return celda;
+    }
+
+    function actualizarEstadisticas(lista = libros) {
+        document.getElementById("totalLibros").textContent = lista.length;
+        document.getElementById("totalCategorias").textContent = generos.length;
+        document.getElementById("librosConRecurso").textContent =
+            lista.filter((libro) => Boolean(libro.urlRecurso)).length;
+    }
+
+    function renderizarTabla(lista = libros) {
+        tabla.replaceChildren();
+
+        if (lista.length === 0) {
+            const fila = document.createElement("tr");
+            const celda = document.createElement("td");
+            celda.colSpan = 4;
+            celda.textContent = "No hay libros que coincidan con la búsqueda.";
+            fila.appendChild(celda);
+            tabla.appendChild(fila);
+            actualizarEstadisticas();
+            return;
+        }
+
+        for (const libro of lista) {
+            const fila = document.createElement("tr");
+            const celdaLibro = document.createElement("td");
+            const titulo = document.createElement("strong");
+            titulo.textContent = libro.titulo;
+            const autor = document.createElement("small");
+            autor.textContent = libro.autor;
+            celdaLibro.append(titulo, document.createElement("br"), autor);
+
+            fila.append(
+                celdaLibro,
+                crearCelda(libro.nombreGenero),
+                crearCelda(libro.anio),
+            );
+
+            const acciones = document.createElement("td");
+            if (usuarioId && libro.agregadoPor === usuarioId) {
+                const botonEditar = document.createElement("button");
+                botonEditar.type = "button";
+                botonEditar.className = "btn-secondary";
+                botonEditar.textContent = "Editar";
+                botonEditar.dataset.accion = "editar";
+                botonEditar.dataset.id = libro.id;
+
+                const botonEliminar = document.createElement("button");
+                botonEliminar.type = "button";
+                botonEliminar.className = "btn-secondary";
+                botonEliminar.textContent = "Eliminar";
+                botonEliminar.dataset.accion = "eliminar";
+                botonEliminar.dataset.id = libro.id;
+
+                acciones.append(botonEditar, document.createTextNode(" "), botonEliminar);
+            } else {
+                acciones.textContent = "Solo lectura";
+            }
+            fila.appendChild(acciones);
+            tabla.appendChild(fila);
+        }
+
+        actualizarEstadisticas();
+    }
+
+    function llenarGeneros() {
+        campoGenero.replaceChildren();
+        const opcionInicial = document.createElement("option");
+        opcionInicial.value = "";
+        opcionInicial.textContent = "Selecciona un género";
+        campoGenero.appendChild(opcionInicial);
+
+        for (const genero of generos) {
+            const opcion = document.createElement("option");
+            opcion.value = genero.id;
+            opcion.textContent = genero.name;
+            campoGenero.appendChild(opcion);
+        }
+    }
+
+    function filtrarTabla() {
+        const termino = busqueda.value.trim().toLocaleLowerCase("es");
+        const filtrados = libros.filter((libro) =>
+            libro.titulo.toLocaleLowerCase("es").includes(termino) ||
+            libro.autor.toLocaleLowerCase("es").includes(termino)
+        );
+        renderizarTabla(filtrados);
+    }
+
+    function limpiarModoEdicion() {
+        campoId.value = "";
+        tituloFormulario.textContent = "Agregar un libro";
+        botonGuardar.textContent = "Guardar libro";
+    }
+
+    function prepararEdicion(libro) {
+        campoId.value = libro.id;
+        document.getElementById("tituloLibro").value = libro.titulo;
+        document.getElementById("autorLibro").value = libro.autor;
+        document.getElementById("anioLibro").value = libro.anio ?? "";
+        campoGenero.value = libro.generoId ?? "";
+        document.getElementById("sinopsisLibro").value = libro.descripcion;
+        document.getElementById("portadaLibro").value =
+            libro.portada?.startsWith("http") ? libro.portada : "";
+        document.getElementById("archivoLibro").value = libro.urlRecurso ?? "";
+
+        tituloFormulario.textContent = "Editar libro";
+        botonGuardar.textContent = "Guardar cambios";
+        formulario.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function cargarDatos() {
+        try {
+            [generos, libros] = await Promise.all([
+                obtenerGeneros(),
+                obtenerLibros()
+            ]);
+            const usuarioActual = await obtenerUsuarioActual();
+            usuarioId = usuarioActual?.id ?? null;
+            llenarGeneros();
+            renderizarTabla();
+        } catch (error) {
+            console.error("Error al cargar la gestión de libros:", error);
+            mostrarMensaje("No se pudieron cargar los libros", error.message, "error");
+        }
+    }
+
+    formulario.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const datos = {
+            titulo: document.getElementById("tituloLibro").value,
+            autor: document.getElementById("autorLibro").value,
+            anio: document.getElementById("anioLibro").value,
+            categoryId: campoGenero.value,
+            descripcion: document.getElementById("sinopsisLibro").value,
+            portada: document.getElementById("portadaLibro").value,
+            urlRecurso: document.getElementById("archivoLibro").value
+        };
+
+        const id = campoId.value;
+        const textoOriginal = botonGuardar.textContent;
+        botonGuardar.disabled = true;
+        botonGuardar.textContent = id ? "Actualizando..." : "Guardando...";
+
+        try {
+            if (id) {
+                await actualizarLibro(id, datos);
+                mostrarMensaje("Libro actualizado", "Los cambios se guardaron correctamente.", "success");
+            } else {
+                await crearLibro(datos);
+                mostrarMensaje("Libro registrado", "El libro se agregó a la biblioteca.", "success");
+            }
+
+            formulario.reset();
+            limpiarModoEdicion();
+            await cargarDatos();
+        } catch (error) {
+            console.error("Error al guardar el libro:", error);
+            mostrarMensaje("No se pudo guardar el libro", error.message, "error");
+        } finally {
+            botonGuardar.disabled = false;
+            botonGuardar.textContent = textoOriginal.includes("cambios") ? "Guardar cambios" : "Guardar libro";
+            if (!campoId.value) {
+                tituloFormulario.textContent = "Agregar un libro";
+                botonGuardar.textContent = "Guardar libro";
+            }
+        }
+    });
+
+    formulario.addEventListener("reset", () => {
+        window.setTimeout(limpiarModoEdicion, 0);
+    });
+
+    busqueda.addEventListener("input", filtrarTabla);
+
+    tabla.addEventListener("click", async (event) => {
+        const boton = event.target.closest("button[data-accion]");
+        if (!boton) return;
+
+        const libro = libros.find((item) => item.id === boton.dataset.id);
+        if (!libro) return;
+
+        if (boton.dataset.accion === "editar") {
+            prepararEdicion(libro);
+            return;
+        }
+
+        const confirmar = window.confirm(`¿Deseas eliminar "${libro.titulo}"? Esta acción no se puede deshacer.`);
+        if (!confirmar) return;
+
+        boton.disabled = true;
+        try {
+            await eliminarLibro(libro.id);
+            mostrarMensaje("Libro eliminado", "El registro se eliminó correctamente.", "success");
+            await cargarDatos();
+        } catch (error) {
+            console.error("Error al eliminar el libro:", error);
+            mostrarMensaje("No se pudo eliminar", error.message, "error");
+        } finally {
+            boton.disabled = false;
+        }
+    });
+
+    cargarDatos();
+}
