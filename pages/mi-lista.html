@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi lista | Oliva &amp; Pergamino</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+<header class="main-header">
+  <div class="header-container">
+    <a href="../index.html" class="brand"><span class="brand-icon"><i class="fa-solid fa-book-open"></i></span><span>Oliva <strong>&amp;</strong> Pergamino</span></a>
+    <nav class="main-nav"><a href="catalogo.html">Explorar libros</a><a href="historial.html">Mi biblioteca</a><a href="comunidad.html">Comunidad</a></nav>
+    <div class="header-actions"><a class="btn-text" href="perfil.html"><i class="fa-regular fa-user"></i> Mi perfil</a></div>
+  </div>
+</header>
+<main class="page-container">
+  <section class="page-intro"><span class="section-eyebrow">TUS PRÓXIMAS LECTURAS</span><h1>Tu rincón de <em>lectura.</em></h1><p>Reúne tus libros favoritos y guarda los que quieres leer después.</p></section>
+  <section class="listas-tabs" aria-label="Mis listas">
+    <button type="button" class="lista-tab activo" data-ver-lista="favoritos" aria-pressed="true"><i class="fa-regular fa-heart"></i> Mis favoritos</button>
+    <button type="button" class="lista-tab" data-ver-lista="pendientes" aria-pressed="false"><i class="fa-regular fa-bookmark"></i> Quiero leer</button>
+  </section>
+  <section id="misListasContenido" aria-live="polite"></section>
+</main>
+<footer class="main-footer"><div class="footer-bottom"><span>© 2026 Oliva &amp; Pergamino.</span><span>Cultivando historias, conectando lectores.</span></div></footer>
+<script type="module" src="../js/controllers/miListaController.js"></script>
+</body>
+</html>

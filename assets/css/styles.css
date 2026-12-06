@@ -761,3 +761,55 @@ td { color: var(--tinta-suave); }
   .community-tools { flex-direction: column; }
   .profile-cover { min-height: 175px; }
 }
+
+/* Filtros avanzados del catálogo */
+.catalog-extra-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: -18px 0 34px;
+}
+.catalog-extra-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--texto, #45463e);
+  font-size: .76rem;
+  font-weight: 700;
+}
+.catalog-extra-filters input,
+.catalog-extra-filters select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid var(--borde, #d8d1c2);
+  border-radius: 6px;
+  background: #fffdf8;
+  color: var(--texto, #45463e);
+  font: inherit;
+  font-size: .82rem;
+}
+.catalog-extra-filters input:focus,
+.catalog-extra-filters select:focus {
+  outline: 2px solid var(--oliva-2, #788267);
+  outline-offset: 2px;
+}
+.book-card[hidden] { display: none !important; }
+@media (max-width: 720px) {
+  .catalog-extra-filters { grid-template-columns: 1fr; margin-top: -10px; }
+}
+
+/* Recomendaciones personalizadas */
+.recommendation-panel-full { display: block; }
+.recommendation-heading { display: flex; align-items: center; justify-content: space-between; gap: 22px; margin-bottom: 22px; }
+.recommendation-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.recommendation-card { background: #FFFDFA; }
+.recommendation-card .book-card-cover { height: 180px; }
+.recommendation-empty { grid-column: 1 / -1; padding: 20px 0; color: var(--tinta-suave); font-size: .85rem; }
+@media (max-width: 760px) {
+  .recommendation-heading { align-items: flex-start; flex-direction: column; }
+  .recommendation-grid { grid-template-columns: 1fr; }
+  .recommendation-card { display: grid; grid-template-columns: 110px 1fr; }
+  .recommendation-card .book-card-cover { height: 100%; min-height: 150px; }
+  .recommendation-card .book-card-info { padding: 13px; }
+}
