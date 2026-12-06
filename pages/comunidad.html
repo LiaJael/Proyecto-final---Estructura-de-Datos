@@ -1,142 +1,52 @@
 <!DOCTYPE html>
 <html lang="es">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Comunidad | Oliva &amp; Pergamino</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Raleway:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap"
-            rel="stylesheet"
-        />
-        <link
-            rel="stylesheet"
-            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-        />
-        <link rel="stylesheet" href="../assets/css/styles.css" />
-    </head>
-    <body>
-        <header class="main-header">
-            <div class="header-container">
-                <a href="../index.html" class="brand"
-                    ><span class="brand-icon"
-                        ><i class="fa-solid fa-book-open"></i></span
-                    ><span>Oliva <strong>&amp;</strong> Pergamino</span></a
-                >
-                <nav class="main-nav">
-                    <a href="catalogo.html">Explorar libros</a>
-                    <a href="historial.html">Mi biblioteca</a>
-                    <a href="comunidad.html">Comunidad</a>
-                </nav>
-                <div class="header-actions">
-                    <a class="btn-text" href="perfil.html"
-                        ><i class="fa-regular fa-user"></i> Mi perfil</a
-                    >
-                    <a class="btn-primary" href="login.html">Cerrar sesión</a>
-                </div>
-            </div>
-        </header>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comunidad | Oliva &amp; Pergamino</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Raleway:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
 
-        <main class="page-container">
-            <section class="page-intro">
-                <span class="section-eyebrow">LECTORES QUE CONECTAN</span>
-                <h1>Las historias nos <em>acercan.</em></h1>
-                <p>
-                    Encuentra personas con tus mismos intereses y descubre
-                    nuevas perspectivas literarias.
-                </p>
-            </section>
-            <section class="community-tools">
-                <div class="search-box">
-                    <i class="fa-solid fa-magnifying-glass"></i
-                    ><input
-                        type="search"
-                        id="buscarLector"
-                        placeholder="Buscar lectores por nombre..."
-                    />
-                </div>
-                <select id="filtroLectores">
-                    <option value="">Todos los lectores</option>
-                    <option value="intereses">Intereses similares</option>
-                    <option value="recientes">Nuevos lectores</option>
-                </select>
-            </section>
-            <section class="community-discovery">
-                <div>
-                    <span class="section-eyebrow">DESCUBRE NUEVAS VOCES</span>
-                    <h2>Lectores para conocer</h2>
-                    <p>
-                        Personas que disfrutan explorar el mundo a través de los
-                        libros.
-                    </p>
-                </div>
-            </section>
-            <section class="reader-grid" id="listaLectores">
-                <article class="reader-card">
-                    <div class="reader-avatar">
-                        <i class="fa-regular fa-user"></i>
-                    </div>
-                    <span class="reader-tag">AMANTE DE LA FANTASÍA</span>
-                    <h3>Alexandra Rivera</h3>
-                    <p>Entre mundos imaginarios y novelas que dejan huella.</p>
-                    <div class="reader-interests">
-                        <span>Fantasía</span><span>Romance</span>
-                    </div>
-                    <button type="button" class="btn-secondary follow-button">
-                        <i class="fa-solid fa-user-plus"></i> Seguir lector
-                    </button>
-                </article>
-                <article class="reader-card">
-                    <div class="reader-avatar">
-                        <i class="fa-regular fa-user"></i>
-                    </div>
-                    <span class="reader-tag">LECTOR CURIOSO</span>
-                    <h3>Daniel Martínez</h3>
-                    <p>Disfruto aprender algo nuevo en cada página.</p>
-                    <div class="reader-interests">
-                        <span>Ciencia</span><span>Historia</span>
-                    </div>
-                    <button type="button" class="btn-secondary follow-button">
-                        <i class="fa-solid fa-user-plus"></i> Seguir lector
-                    </button>
-                </article>
-                <article class="reader-card">
-                    <div class="reader-avatar">
-                        <i class="fa-regular fa-user"></i>
-                    </div>
-                    <span class="reader-tag">ENTUSIASTA LITERARIA</span>
-                    <h3>Valeria Gómez</h3>
-                    <p>Siempre buscando una historia que me sorprenda.</p>
-                    <div class="reader-interests">
-                        <span>Misterio</span><span>Literatura</span>
-                    </div>
-                    <button type="button" class="btn-secondary follow-button">
-                        <i class="fa-solid fa-user-plus"></i> Seguir lector
-                    </button>
-                </article>
-            </section>
-            <section class="content-card connection-panel">
-                <div>
-                    <span class="section-eyebrow">NUESTRA RED LITERARIA</span>
-                    <h2>Una comunidad de conexiones</h2>
-                    <p>
-                        Los seguimientos forman una red dirigida: cada lector
-                        decide a quién seguir. Desde aquí podremos visualizar y
-                        explorar esas relaciones.
-                    </p>
-                </div>
-                <a href="#listaLectores" class="btn-primary"
-                    >Explorar lectores</a
-                >
-            </section>
-        </main>
+<header class="main-header">
+  <div class="header-container">
+    <a href="../index.html" class="brand"><span class="brand-icon"><i class="fa-solid fa-book-open"></i></span><span>Oliva <strong>&amp;</strong> Pergamino</span></a>
+    <nav class="main-nav">
+      <a href="catalogo.html">Explorar libros</a>
+      <a href="historial.html">Mi biblioteca</a>
+      <a href="comunidad.html">Comunidad</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn-text" href="perfil.html"><i class="fa-regular fa-user"></i> Mi perfil</a>
+      <a class="btn-primary" href="login.html">Cerrar sesión</a>
+    </div>
+  </div>
+</header>
 
-        <footer class="main-footer">
-            <div class="footer-bottom">
-                <span>© 2026 Oliva &amp; Pergamino.</span
-                ><span>Cultivando historias, conectando lectores.</span>
-            </div>
-        </footer>
-    </body>
+<main class="page-container">
+  <section class="page-intro"><span class="section-eyebrow">LECTORES QUE CONECTAN</span><h1>Las historias nos <em>acercan.</em></h1><p>Encuentra personas con tus mismos intereses y descubre nuevas perspectivas literarias.</p></section>
+  <section class="community-tools"><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscarLector" placeholder="Buscar lectores por nombre..."></div><select id="filtroLectores"><option value="">Todos los lectores</option><option value="intereses">Intereses similares</option><option value="recientes">Nuevos lectores</option></select></section>
+  <section class="community-discovery"><div><span class="section-eyebrow">DESCUBRE NUEVAS VOCES</span><h2>Lectores para conocer</h2><p>Personas que disfrutan explorar el mundo a través de los libros.</p></div></section>
+  <section class="reader-grid" id="listaLectores">
+    <article class="reader-card"><div class="reader-avatar"><i class="fa-regular fa-user"></i></div><span class="reader-tag">AMANTE DE LA FANTASÍA</span><h3>Alexandra Rivera</h3><p>Entre mundos imaginarios y novelas que dejan huella.</p><div class="reader-interests"><span>Fantasía</span><span>Romance</span></div><button type="button" class="btn-secondary follow-button"><i class="fa-solid fa-user-plus"></i> Seguir lector</button></article>
+    <article class="reader-card"><div class="reader-avatar"><i class="fa-regular fa-user"></i></div><span class="reader-tag">LECTOR CURIOSO</span><h3>Daniel Martínez</h3><p>Disfruto aprender algo nuevo en cada página.</p><div class="reader-interests"><span>Ciencia</span><span>Historia</span></div><button type="button" class="btn-secondary follow-button"><i class="fa-solid fa-user-plus"></i> Seguir lector</button></article>
+    <article class="reader-card"><div class="reader-avatar"><i class="fa-regular fa-user"></i></div><span class="reader-tag">ENTUSIASTA LITERARIA</span><h3>Valeria Gómez</h3><p>Siempre buscando una historia que me sorprenda.</p><div class="reader-interests"><span>Misterio</span><span>Literatura</span></div><button type="button" class="btn-secondary follow-button"><i class="fa-solid fa-user-plus"></i> Seguir lector</button></article>
+  </section>
+  <section class="content-card connection-panel"><div><span class="section-eyebrow">NUESTRA RED LITERARIA</span><h2>Una comunidad de conexiones</h2><p>Los seguimientos forman una red dirigida: cada lector decide a quién seguir. Desde aquí podremos visualizar y explorar esas relaciones.</p></div><a href="#listaLectores" class="btn-primary">Explorar lectores</a></section>
+</main>
+
+<footer class="main-footer">
+  <div class="footer-bottom"><span>© 2026 Oliva &amp; Pergamino.</span><span>Cultivando historias, conectando lectores.</span></div>
+</footer>
+
+  <!-- TDA Grafo original del ingeniero: no modificar -->
+  <script src="../js/TDAS/grafo.js"></script>
+  <!-- Adaptador dirigido e integración de comunidad -->
+  <script src="../js/adapters/GrafoComunidad.js"></script>
+  <script src="../js/controllers/comunidadController.js"></script>
+</body>
 </html>

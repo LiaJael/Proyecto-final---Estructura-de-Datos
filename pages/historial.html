@@ -1,139 +1,52 @@
 <!DOCTYPE html>
 <html lang="es">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Mi biblioteca | Oliva &amp; Pergamino</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Raleway:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap"
-            rel="stylesheet"
-        />
-        <link
-            rel="stylesheet"
-            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-        />
-        <link rel="stylesheet" href="../assets/css/styles.css" />
-    </head>
-    <body>
-        <header class="main-header">
-            <div class="header-container">
-                <a href="../index.html" class="brand"
-                    ><span class="brand-icon"
-                        ><i class="fa-solid fa-book-open"></i></span
-                    ><span>Oliva <strong>&amp;</strong> Pergamino</span></a
-                >
-                <nav class="main-nav">
-                    <a href="catalogo.html">Explorar libros</a>
-                    <a href="historial.html">Mi biblioteca</a>
-                    <a href="comunidad.html">Comunidad</a>
-                </nav>
-                <div class="header-actions">
-                    <a class="btn-text" href="perfil.html"
-                        ><i class="fa-regular fa-user"></i> Mi perfil</a
-                    >
-                    <a class="btn-primary" href="login.html">Cerrar sesión</a>
-                </div>
-            </div>
-        </header>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi biblioteca | Oliva &amp; Pergamino</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Raleway:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
 
-        <main class="page-container">
-            <section class="page-intro">
-                <span class="section-eyebrow">TU RECORRIDO LITERARIO</span>
-                <h1>Mi biblioteca <em>personal.</em></h1>
-                <p>
-                    Organiza tus próximas lecturas, conserva tus favoritos y
-                    vuelve a las historias que ya viviste.
-                </p>
-            </section>
-            <nav class="library-tabs" aria-label="Secciones de mi biblioteca">
-                <a href="#pendientes" class="active"
-                    ><i class="fa-regular fa-clock"></i> Pendientes</a
-                >
-                <a href="#favoritos"
-                    ><i class="fa-regular fa-heart"></i> Favoritos</a
-                >
-                <a href="#leidos"
-                    ><i class="fa-solid fa-book-open"></i> Leídos</a
-                >
-            </nav>
-            <section id="pendientes" class="library-section">
-                <div class="section-heading">
-                    <div>
-                        <span class="section-eyebrow">TU PRÓXIMA AVENTURA</span>
-                        <h2>En espera de ser leídos</h2>
-                        <p>
-                            La cola organiza tus lecturas en el orden en que las
-                            agregaste.
-                        </p>
-                    </div>
-                    <span class="library-count" id="contadorPendientes"
-                        >0 libros</span
-                    >
-                </div>
-                <div class="book-grid" id="listaPendientes">
-                    <div class="empty-state">
-                        <i class="fa-regular fa-bookmark"></i>
-                        <h3>Tu lista está esperando historias</h3>
-                        <p>
-                            Explora el catálogo y guarda libros para leer
-                            después.
-                        </p>
-                        <a href="catalogo.html" class="btn-primary"
-                            >Explorar catálogo</a
-                        >
-                    </div>
-                </div>
-            </section>
-            <section id="favoritos" class="library-section">
-                <div class="section-heading">
-                    <div>
-                        <span class="section-eyebrow"
-                            >LOS QUE DEJARON HUELLA</span
-                        >
-                        <h2>Mis favoritos</h2>
-                    </div>
-                </div>
-                <div class="book-grid" id="listaFavoritos">
-                    <p class="empty-message">
-                        Aquí aparecerán los libros que marques como favoritos.
-                    </p>
-                </div>
-            </section>
-            <section id="leidos" class="library-section">
-                <div class="section-heading">
-                    <div>
-                        <span class="section-eyebrow">PÁGINAS VIVIDAS</span>
-                        <h2>Mi historial de lectura</h2>
-                        <p>
-                            Los libros que has terminado, ordenados por fecha.
-                        </p>
-                    </div>
-                </div>
-                <div class="reading-history-list" id="listaLeidos">
-                    <div class="empty-state">
-                        <i class="fa-solid fa-book-open"></i>
-                        <h3>Todavía no hay lecturas completadas</h3>
-                        <p>
-                            Cuando termines un libro, podrás encontrarlo aquí.
-                        </p>
-                    </div>
-                </div>
-            </section>
-        </main>
+<header class="main-header">
+  <div class="header-container">
+    <a href="../index.html" class="brand"><span class="brand-icon"><i class="fa-solid fa-book-open"></i></span><span>Oliva <strong>&amp;</strong> Pergamino</span></a>
+    <nav class="main-nav">
+      <a href="catalogo.html">Explorar libros</a>
+      <a href="historial.html">Mi biblioteca</a>
+      <a href="comunidad.html">Comunidad</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn-text" href="perfil.html"><i class="fa-regular fa-user"></i> Mi perfil</a>
+      <a class="btn-primary" href="login.html">Cerrar sesión</a>
+    </div>
+  </div>
+</header>
 
-        <footer class="main-footer">
-            <div class="footer-bottom">
-                <span>© 2026 Oliva &amp; Pergamino.</span
-                ><span>Cultivando historias, conectando lectores.</span>
-            </div>
-        </footer>
+<main class="page-container">
+  <section class="page-intro"><span class="section-eyebrow">TU RECORRIDO LITERARIO</span><h1>Mi biblioteca <em>personal.</em></h1><p>Organiza tus próximas lecturas, conserva tus favoritos y vuelve a las historias que ya viviste.</p></section>
+  <nav class="library-tabs" aria-label="Secciones de mi biblioteca">
+    <a href="#pendientes" class="active"><i class="fa-regular fa-clock"></i> Pendientes</a>
+    <a href="#favoritos"><i class="fa-regular fa-heart"></i> Favoritos</a>
+    <a href="#leidos"><i class="fa-solid fa-book-open"></i> Leídos</a>
+  </nav>
+  <section id="pendientes" class="library-section"><div class="section-heading"><div><span class="section-eyebrow">TU PRÓXIMA AVENTURA</span><h2>En espera de ser leídos</h2><p>La cola organiza tus lecturas en el orden en que las agregaste.</p></div><span class="library-count" id="contadorPendientes">0 libros</span></div><div class="book-grid" id="listaPendientes"><div class="empty-state"><i class="fa-regular fa-bookmark"></i><h3>Tu lista está esperando historias</h3><p>Explora el catálogo y guarda libros para leer después.</p><a href="catalogo.html" class="btn-primary">Explorar catálogo</a></div></div></section>
+  <section id="favoritos" class="library-section"><div class="section-heading"><div><span class="section-eyebrow">LOS QUE DEJARON HUELLA</span><h2>Mis favoritos</h2></div></div><div class="book-grid" id="listaFavoritos"><p class="empty-message">Aquí aparecerán los libros que marques como favoritos.</p></div></section>
+  <section id="leidos" class="library-section"><div class="section-heading"><div><span class="section-eyebrow">PÁGINAS VIVIDAS</span><h2>Mi historial de lectura</h2><p>Los libros que has terminado, ordenados por fecha.</p></div></div><div class="reading-history-list" id="listaLeidos"><div class="empty-state"><i class="fa-solid fa-book-open"></i><h3>Todavía no hay lecturas completadas</h3><p>Cuando termines un libro, podrás encontrarlo aquí.</p></div></div></section>
+</main>
 
-        <!-- TDA Pila del ingeniero -->
-        <script src="../js/TDAS/pila.js"></script>
+<footer class="main-footer">
+  <div class="footer-bottom"><span>© 2026 Oliva &amp; Pergamino.</span><span>Cultivando historias, conectando lectores.</span></div>
+</footer>
 
-        <!-- Integración del historial de lectura -->
-        <script src="../js/services/historialLectura.js"></script>
-    </body>
+  <!-- TDA Pila original del ingeniero: no modificar -->
+  <script src="../js/TDAS/pila.js"></script>
+  <!-- Adaptador e integración del historial -->
+  <script src="../js/adapters/PilaHistorial.js"></script>
+  <script src="../js/services/historialLectura.js"></script>
+</body>
 </html>
