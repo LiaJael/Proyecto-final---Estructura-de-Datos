@@ -1,5 +1,10 @@
 import { supabase } from "../config/supabaseClient.js";
 import { listasUsuario } from "../services/listasUsuarioLocal.js";
+import {
+    completarLectura,
+    reintentarSincronizacionLectura,
+    COMPLETAR_LECTURA_HABILITADO
+} from "../services/completarLectura.js";
 
 const contenedor = document.querySelector("[data-detalle-libro]");
 
@@ -15,11 +20,35 @@ if (contenedor) {
     const editorial = document.getElementById("editorialLibroDetalle");
     const recurso = document.getElementById("recursoLibroDetalle");
     const botonLeido = document.getElementById("marcarLeido");
+    const accionesDetalle = botonLeido.closest(".detail-actions");
     const mensaje = document.getElementById("mensajeDetalleLibro");
     const formularioResena = document.getElementById("reviewForm");
     const listaResenas = document.getElementById("listaResenas");
     let usuarioActualId = null;
     let urlRecursoActual = null;
+    let botonReintentar = null;
+
+    function mostrarReintentoSincronizacion() {
+        if (botonReintentar) return;
+        botonReintentar = document.createElement("button");
+        botonReintentar.type = "button";
+        botonReintentar.className = "btn-secondary";
+        botonReintentar.textContent = "Reintentar sincronización";
+        botonReintentar.setAttribute("aria-label", "Reintentar sincronización de la lectura completada");
+        botonReintentar.addEventListener("click", async () => {
+            botonReintentar.disabled = true;
+            const resultado = await reintentarSincronizacionLectura();
+            if (resultado.synchronized) {
+                botonReintentar.remove();
+                botonReintentar = null;
+                renderizarLibro(window.libroDetalleActual, urlRecursoActual);
+            } else {
+                botonReintentar.disabled = false;
+                mostrarMensaje("La sincronización todavía no está disponible. Puedes reintentarlo.", "error");
+            }
+        });
+        accionesDetalle.appendChild(botonReintentar);
+    }
 
     function mostrarMensaje(texto, tipo = "info") {
         if (window.Swal?.fire) {
@@ -90,6 +119,7 @@ if (contenedor) {
 
     const yaLeido = window.historialLectura.obtenerLecturas()
     .some((registro) => String(registro.id) === String(libro.id));
+    const completadoRemotamente = botonLeido.dataset.completadoRemotamente === "true";
 
     const pendientes = listasUsuario.obtener().pendientes;
 
@@ -102,9 +132,13 @@ if (contenedor) {
     const esPrimeroPendiente =
         String(primeroPendiente?.id) === String(libro.id);
 
-    botonLeido.disabled = yaLeido || !esPrimeroPendiente;
+    botonLeido.dataset.libroId = libro.id;
+    botonLeido.disabled = !COMPLETAR_LECTURA_HABILITADO
+        || yaLeido
+        || completadoRemotamente
+        || !esPrimeroPendiente;
 
-    if (yaLeido) {
+    if (yaLeido || completadoRemotamente) {
         botonLeido.textContent = "Agregado a mis leídos";
     } else if (!estaEnPendientes) {
         botonLeido.textContent = "Agrega el libro a pendientes";
@@ -114,7 +148,9 @@ if (contenedor) {
         botonLeido.textContent = "Completa primero el libro anterior";
     }
 
-    botonLeido.addEventListener("click", async () => {
+    }
+
+    async function manejarCompletarLectura() {
     const idLibro = botonLeido.dataset.libroId;
 
     if (!idLibro || !usuarioActualId) {
@@ -138,17 +174,22 @@ if (contenedor) {
     botonLeido.textContent = "Guardando lectura...";
 
     try {
-        const { error } = await supabase.rpc("complete_reading", {
-            p_book_id: idLibro
-        });
+        const resultado = await completarLectura(idLibro);
 
-        if (error) throw error;
+        if (!resultado.synchronized) {
+            botonLeido.dataset.completadoRemotamente = "true";
+            renderizarLibro(window.libroDetalleActual, urlRecursoActual);
+            mostrarMensaje(
+                "La lectura se completó, pero la interfaz necesita sincronizarse nuevamente.",
+                "info"
+            );
+            mostrarReintentoSincronizacion();
+            return;
+        }
 
         // Actualizar las estructuras locales.
-        await listasUsuario.recargar();
 
         // Actualizar la pila del historial.
-        await window.historialLectura.cargarHistorial();
 
         // Actualizar el botón y el estado del libro.
         renderizarLibro(window.libroDetalleActual, urlRecursoActual);
@@ -162,21 +203,22 @@ if (contenedor) {
         console.error("No se pudo completar la lectura:", error);
 
         mostrarMensaje(
-            `No se pudo completar la lectura: ${error.message}`,
+            error.fase === "remota"
+                ? `No se pudo completar la lectura: ${error.message}`
+                : error.message,
             "error"
         );
 
         // Recuperar el estado correcto del botón.
         try {
-            await listasUsuario.recargar();
-            await window.historialLectura.cargarHistorial();
             renderizarLibro(window.libroDetalleActual, urlRecursoActual);
         } catch (errorActualizacion) {
             console.error("No se pudo actualizar el estado:", errorActualizacion);
         }
     }
-});
     }
+
+    botonLeido.addEventListener("click", manejarCompletarLectura);
 
     function actualizarPromedio(resenas) {
         const total = resenas.length;

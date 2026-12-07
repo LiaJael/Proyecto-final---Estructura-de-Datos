@@ -1,9 +1,16 @@
 import { listasUsuario } from "../services/listasUsuarioLocal.js";
+import {
+    completarLectura,
+    reintentarSincronizacionLectura,
+    COMPLETAR_LECTURA_HABILITADO
+} from "../services/completarLectura.js";
 
 const contenedor = document.getElementById("misListasContenido");
 if (contenedor) {
     const botones = document.querySelectorAll("[data-ver-lista]");
     let listaActual = "favoritos";
+    const completadasRemotamente = new Set();
+    const sincronizacionesPendientes = new Map();
 
     function mostrarError(mensaje) {
         if (window.Swal?.fire) {
@@ -59,8 +66,9 @@ if (contenedor) {
             const completar = document.createElement("button");
             completar.type = "button";
             completar.className = "btn-primary";
-            completar.disabled = true;
-            completar.title = "Requiere que Supabase valide que este es el primer libro de la cola.";
+            completar.dataset.completarId = libro.id;
+            completar.disabled = !COMPLETAR_LECTURA_HABILITADO || !esPrimero;
+            completar.title = "Se habilitara despues de aplicar la migracion FIFO en Supabase.";
             completar.textContent = esPrimero ? "Completar (pendiente de habilitación)" : "Espera tu turno";
             if (esPrimero) acciones.appendChild(completar);
         }
@@ -89,9 +97,18 @@ if (contenedor) {
         contenedor.appendChild(vacio);
     }
 
+    function reincorporarAvisosSincronizacion() {
+        if (listaActual !== "pendientes") return;
+        sincronizacionesPendientes.forEach((aviso) => {
+            if (aviso.parentElement !== contenedor) contenedor.appendChild(aviso);
+        });
+    }
+
     function renderizar() {
         const datos = listasUsuario.obtener();
-        const libros = datos[listaActual];
+        const libros = listaActual === "pendientes"
+            ? datos.pendientes.filter((libro) => !completadasRemotamente.has(String(libro.id)))
+            : datos[listaActual];
         contenedor.replaceChildren();
         botones.forEach((boton) => {
             const activo = boton.dataset.verLista === listaActual;
@@ -101,6 +118,7 @@ if (contenedor) {
 
         if (libros.length === 0) {
             mostrarListaVacia();
+            reincorporarAvisosSincronizacion();
             return;
         }
 
@@ -117,6 +135,7 @@ if (contenedor) {
         } else {
             contenedor.appendChild(grid);
         }
+        reincorporarAvisosSincronizacion();
     }
 
     botones.forEach((boton) => boton.addEventListener("click", () => {
@@ -124,7 +143,56 @@ if (contenedor) {
         renderizar();
     }));
 
+    function mostrarReintentoSincronizacion(idLibro) {
+        if (sincronizacionesPendientes.has(String(idLibro))) return;
+        const aviso = document.createElement("div");
+        aviso.className = "empty-message";
+        const texto = document.createElement("span");
+        texto.textContent = "La lectura se completó; falta sincronizar esta interfaz. ";
+        const reintentar = document.createElement("button");
+        reintentar.type = "button";
+        reintentar.className = "btn-secondary";
+        reintentar.textContent = "Reintentar sincronización";
+        reintentar.setAttribute("aria-label", "Reintentar sincronización de la lectura completada");
+        reintentar.addEventListener("click", async () => {
+            reintentar.disabled = true;
+            const resultado = await reintentarSincronizacionLectura();
+            if (resultado.synchronized) {
+                sincronizacionesPendientes.delete(String(idLibro));
+                aviso.remove();
+                renderizar();
+            } else {
+                reintentar.disabled = false;
+                mostrarError("La sincronización todavía no está disponible. Puedes reintentarlo.");
+            }
+        });
+        texto.appendChild(reintentar);
+        aviso.appendChild(texto);
+        sincronizacionesPendientes.set(String(idLibro), aviso);
+        contenedor.prepend(aviso);
+    }
+
     contenedor.addEventListener("click", async (evento) => {
+        const botonCompletar = evento.target.closest("[data-completar-id]");
+        if (botonCompletar) {
+            botonCompletar.disabled = true;
+            try {
+                const resultado = await completarLectura(botonCompletar.dataset.completarId);
+                if (!resultado.synchronized) {
+                    completadasRemotamente.add(String(resultado.bookId));
+                    botonCompletar.closest("article")?.remove();
+                    mostrarReintentoSincronizacion(resultado.bookId);
+                }
+            } catch (error) {
+                console.error("No se pudo completar la lectura:", error);
+                mostrarError(error.fase === "remota"
+                    ? `No se pudo completar la lectura: ${error.message}`
+                    : error.message);
+                botonCompletar.disabled = !COMPLETAR_LECTURA_HABILITADO;
+            }
+            return;
+        }
+
         const botonQuitar = evento.target.closest("[data-quitar-id]");
         if (!botonQuitar) return;
 
@@ -138,6 +206,8 @@ if (contenedor) {
             botonQuitar.disabled = false;
         }
     });
+
+    window.addEventListener("lectura-completada", renderizar);
 
     async function iniciar() {
         try {
