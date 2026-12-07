@@ -10,12 +10,12 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="../assets/css/styles.css">
 </head>
-<body>
+<body hidden>
 <header class="main-header">
   <div class="header-container">
     <a href="../index.html" class="brand"><span class="brand-icon"><i class="fa-solid fa-book-open"></i></span><span>Oliva <strong>&amp;</strong> Pergamino</span></a>
     <nav class="main-nav"><a href="catalogo.html">Explorar libros</a><a href="historial.html">Mi biblioteca</a><a href="comunidad.html">Comunidad</a></nav>
-    <div class="header-actions"><a class="btn-text" href="perfil.html"><i class="fa-regular fa-user"></i> Mi perfil</a></div>
+    <div class="header-actions"><a class="btn-text" href="perfil.html"><i class="fa-regular fa-user"></i> Mi perfil</a><a class="btn-primary" href="login.html" data-cerrar-sesion>Cerrar sesión</a></div>
   </div>
 </header>
 <main class="page-container">
@@ -27,6 +27,19 @@
   <section id="misListasContenido" aria-live="polite"></section>
 </main>
 <footer class="main-footer"><div class="footer-bottom"><span>© 2026 Oliva &amp; Pergamino.</span><span>Cultivando historias, conectando lectores.</span></div></footer>
-<script type="module" src="../js/controllers/miListaController.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module">
+  import { iniciarPaginaPrivada } from "../js/controllers/authGuard.js";
+
+  await iniciarPaginaPrivada({
+    loginUrl: "login.html",
+    scripts: [
+      { src: "../js/TDAS/pila.js", type: "classic" },
+      { src: "../js/adapters/PilaHistorial.js", type: "classic" },
+      { src: "../js/services/historialLectura.js", type: "module" },
+      { src: "../js/controllers/miListaController.js", type: "module" }
+    ]
+  });
+</script>
 </body>
 </html>

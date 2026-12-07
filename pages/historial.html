@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="../assets/css/styles.css">
 </head>
-<body>
+<body hidden>
 
 <header class="main-header">
   <div class="header-container">
@@ -22,7 +22,7 @@
     </nav>
     <div class="header-actions">
       <a class="btn-text" href="perfil.html"><i class="fa-regular fa-user"></i> Mi perfil</a>
-      <a class="btn-primary" href="login.html">Cerrar sesión</a>
+      <a class="btn-primary" href="login.html" data-cerrar-sesion>Cerrar sesión</a>
     </div>
   </div>
 </header>
@@ -43,10 +43,20 @@
   <div class="footer-bottom"><span>© 2026 Oliva &amp; Pergamino.</span><span>Cultivando historias, conectando lectores.</span></div>
 </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- TDA Pila original del ingeniero: no modificar -->
-  <script src="../js/TDAS/pila.js"></script>
   <!-- Adaptador e integración del historial -->
-  <script src="../js/adapters/PilaHistorial.js"></script>
-  <script src="../js/services/historialLectura.js"></script>
+  <script type="module">
+    import { iniciarPaginaPrivada } from "../js/controllers/authGuard.js";
+
+    await iniciarPaginaPrivada({
+      loginUrl: "login.html",
+      scripts: [
+        { src: "../js/TDAS/pila.js", type: "classic" },
+        { src: "../js/adapters/PilaHistorial.js", type: "classic" },
+        { src: "../js/services/historialLectura.js", type: "module" }
+      ]
+    });
+  </script>
 </body>
 </html>

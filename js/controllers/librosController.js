@@ -6,6 +6,7 @@ import {
     eliminarLibro,
     obtenerUsuarioActual
 } from "../services/libroService.js";
+import { ListaEnlazada } from "../TDAS/ListaEnlazada.js";
 
 const formulario = document.getElementById("formularioLibro");
 
@@ -17,6 +18,7 @@ if (formulario) {
     const botonGuardar = formulario.querySelector('button[type="submit"]');
     const tituloFormulario = formulario.querySelector("h2");
 
+    let listaLibros = new ListaEnlazada();
     let libros = [];
     let generos = [];
     let usuarioId = null;
@@ -133,11 +135,19 @@ if (formulario) {
         document.getElementById("tituloLibro").value = libro.titulo;
         document.getElementById("autorLibro").value = libro.autor;
         document.getElementById("anioLibro").value = libro.anio ?? "";
+        document.getElementById("editorialLibro").value = libro.editorial ?? "";
         campoGenero.value = libro.generoId ?? "";
         document.getElementById("sinopsisLibro").value = libro.descripcion;
-        document.getElementById("portadaLibro").value =
-            libro.portada?.startsWith("http") ? libro.portada : "";
-        document.getElementById("archivoLibro").value = libro.urlRecurso ?? "";
+        document.getElementById("portadaLibro").value = "";
+        document.getElementById("recursoPdfLibro").value = "";
+        document.getElementById("archivoLibro").value =
+            libro.tipoRecurso === "external" ? libro.urlRecurso ?? "" : "";
+        document.getElementById("quitarRecursoLibro").checked = false;
+        const recursoActual = document.getElementById("recursoActualLibro");
+        recursoActual.hidden = libro.tipoRecurso !== "pdf";
+        recursoActual.textContent = libro.tipoRecurso === "pdf"
+            ? "Hay un PDF guardado. Deja el campo vacío para conservarlo o selecciona uno nuevo."
+            : "";
 
         tituloFormulario.textContent = "Editar libro";
         botonGuardar.textContent = "Guardar cambios";
@@ -152,6 +162,9 @@ if (formulario) {
             ]);
             const usuarioActual = await obtenerUsuarioActual();
             usuarioId = usuarioActual?.id ?? null;
+            listaLibros = new ListaEnlazada();
+            libros.forEach((libro) => listaLibros.insertar(libro));
+            libros = listaLibros.recorrer();
             llenarGeneros();
             renderizarTabla();
         } catch (error) {
@@ -167,10 +180,13 @@ if (formulario) {
             titulo: document.getElementById("tituloLibro").value,
             autor: document.getElementById("autorLibro").value,
             anio: document.getElementById("anioLibro").value,
+            editorial: document.getElementById("editorialLibro").value,
             categoryId: campoGenero.value,
             descripcion: document.getElementById("sinopsisLibro").value,
-            portada: document.getElementById("portadaLibro").value,
-            urlRecurso: document.getElementById("archivoLibro").value
+            portada: document.getElementById("portadaLibro").files?.[0] || null,
+            archivoPdf: document.getElementById("recursoPdfLibro").files?.[0] || null,
+            urlRecurso: document.getElementById("archivoLibro").value,
+            quitarRecurso: document.getElementById("quitarRecursoLibro").checked
         };
 
         const id = campoId.value;
@@ -180,8 +196,12 @@ if (formulario) {
 
         try {
             if (id) {
-                await actualizarLibro(id, datos);
-                mostrarMensaje("Libro actualizado", "Los cambios se guardaron correctamente.", "success");
+                const resultado = await actualizarLibro(id, datos);
+                mostrarMensaje(
+                    resultado.warning ? "Libro actualizado con advertencias" : "Libro actualizado",
+                    resultado.warning || "Los cambios se guardaron correctamente.",
+                    resultado.warning ? "warning" : "success"
+                );
             } else {
                 await crearLibro(datos);
                 mostrarMensaje("Libro registrado", "El libro se agregó a la biblioteca.", "success");
@@ -193,6 +213,7 @@ if (formulario) {
         } catch (error) {
             console.error("Error al guardar el libro:", error);
             mostrarMensaje("No se pudo guardar el libro", error.message, "error");
+            await cargarDatos();
         } finally {
             botonGuardar.disabled = false;
             botonGuardar.textContent = textoOriginal.includes("cambios") ? "Guardar cambios" : "Guardar libro";
@@ -204,7 +225,31 @@ if (formulario) {
     });
 
     formulario.addEventListener("reset", () => {
-        window.setTimeout(limpiarModoEdicion, 0);
+        window.setTimeout(() => {
+            limpiarModoEdicion();
+            document.getElementById("recursoActualLibro").hidden = true;
+        }, 0);
+    });
+
+    document.getElementById("archivoLibro").addEventListener("input", () => {
+        if (document.getElementById("archivoLibro").value.trim()) {
+            document.getElementById("recursoPdfLibro").value = "";
+            document.getElementById("quitarRecursoLibro").checked = false;
+        }
+    });
+
+    document.getElementById("recursoPdfLibro").addEventListener("change", () => {
+        if (document.getElementById("recursoPdfLibro").files.length > 0) {
+            document.getElementById("archivoLibro").value = "";
+            document.getElementById("quitarRecursoLibro").checked = false;
+        }
+    });
+
+    document.getElementById("quitarRecursoLibro").addEventListener("change", (event) => {
+        if (event.target.checked) {
+            document.getElementById("archivoLibro").value = "";
+            document.getElementById("recursoPdfLibro").value = "";
+        }
     });
 
     busqueda.addEventListener("input", filtrarTabla);
@@ -226,12 +271,17 @@ if (formulario) {
 
         boton.disabled = true;
         try {
-            await eliminarLibro(libro.id);
-            mostrarMensaje("Libro eliminado", "El registro se eliminó correctamente.", "success");
+            const resultado = await eliminarLibro(libro.id);
+            mostrarMensaje(
+                resultado.warning ? "Libro eliminado con advertencias" : "Libro eliminado",
+                resultado.warning || "El registro se eliminó correctamente.",
+                resultado.warning ? "warning" : "success"
+            );
             await cargarDatos();
         } catch (error) {
             console.error("Error al eliminar el libro:", error);
             mostrarMensaje("No se pudo eliminar", error.message, "error");
+            await cargarDatos();
         } finally {
             boton.disabled = false;
         }

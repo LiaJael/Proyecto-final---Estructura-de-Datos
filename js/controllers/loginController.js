@@ -2,6 +2,18 @@ import { iniciarSesion } from "../services/authService.js";
 
 const formulario = document.getElementById("loginForm");
 
+function mensajeErrorLogin(error) {
+    if (error?.code === "email_not_confirmed") {
+        return "Confirma tu correo electrónico antes de iniciar sesión.";
+    }
+
+    if (error?.code === "invalid_credentials") {
+        return "El correo o la contraseña no son correctos.";
+    }
+
+    return "No se pudo iniciar sesión. Revisa tus datos e inténtalo de nuevo.";
+}
+
 if (formulario) {
 
     formulario.addEventListener("submit", async (event) => {
@@ -15,13 +27,19 @@ if (formulario) {
         boton.textContent = "Iniciando sesión...";
 
         try {
-            const data = await iniciarSesion({ email, password});
-            alert("¡Bienvenida a Oliva & Pergamino!");
-            window.location.href = "../index.html";
+            const data = await iniciarSesion({ email, password });
+            const usuarioId = data?.session?.user?.id;
+
+            if (!usuarioId) {
+                window.alert("Supabase no devolvió una sesión válida. Inténtalo de nuevo.");
+                return;
+            }
+
+            window.location.replace("../index.html");
 
         } catch (error) {
             console.error("Error al iniciar sesión:", error);
-            alert("No se pudo iniciar sesión. Comprueba tu correo, contraseña y que hayas confirmado tu correo electrónico. " + error.message);
+            window.alert(mensajeErrorLogin(error));
 
         } finally {
             boton.disabled = false;

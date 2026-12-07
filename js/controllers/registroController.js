@@ -1,6 +1,8 @@
 import { registrarUsuario } from "../services/authService.js";
 
 const formulario = document.getElementById("registroForm");
+const MENSAJE_REGISTRO_NEUTRAL =
+    "No pudimos confirmar el resultado del registro. Si ya tienes una cuenta, puedes iniciar sesión; si no, inténtalo de nuevo más tarde.";
 
 if (formulario) {
 
@@ -28,27 +30,30 @@ if (formulario) {
 
         try {
             const data = await registrarUsuario({ nombre, email, password });
+            const usuario = data?.user;
+            const identidades = usuario?.identities;
 
-            if (data.session) {
-                alert("¡Tu cuenta ha sido creada correctamente!");
-                window.location.href = "./login.html";
-            } else {
-                alert( "Tu cuenta fue creada. Revisa tu correo electrónico para confirmar el registro antes de iniciar sesión." );
+            if (!usuario?.id || !Array.isArray(identidades) || identidades.length === 0) {
+                window.alert(MENSAJE_REGISTRO_NEUTRAL);
+                return;
+            }
+
+            const usuarioSesionId = data?.session?.user?.id;
+            if (usuarioSesionId && usuarioSesionId === usuario.id) {
+                window.location.replace("../index.html");
+            } else if (!data?.session) {
+                window.alert(
+                    "Supabase recibió la solicitud. Revisa tu correo para completar la confirmación antes de iniciar sesión."
+                );
                 formulario.reset();
+            } else {
+                window.alert(MENSAJE_REGISTRO_NEUTRAL);
             }
 
         } catch (error) {
 
             console.error("Error al registrar usuario:", error);
-            const mensaje = error.message.toLowerCase();
-
-            if (mensaje.includes("email address not authorized")) {
-                alert("El servicio de correo de prueba de Supabase no está autorizado para enviar a esta dirección. Necesitaremos configurar SMTP o utilizar un correo autorizado.");
-            } else if (mensaje.includes("already registered")) {
-                alert("Este correo ya tiene una cuenta registrada.");
-            } else {
-                alert("No se pudo completar el registro: " + error.message);
-            }
+            window.alert(MENSAJE_REGISTRO_NEUTRAL);
 
         } finally {
             boton.disabled = false;

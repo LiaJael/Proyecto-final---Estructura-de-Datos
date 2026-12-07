@@ -23,7 +23,7 @@
 
 </head>
 
-<body>
+<body hidden>
 
     <!-- ================= HEADER ================= -->
 
@@ -52,14 +52,14 @@
             </nav>
 
             <div class="header-actions">
-
-                <a href="pages/login.html" class="btn-text">
-                    Iniciar sesión
-                </a>
-
-                <a href="pages/registro.html" class="btn-primary">
-                    Crear cuenta
-                    <i class="fa-solid fa-arrow-right"></i>
+                <div class="brand" aria-label="Sesión actual">
+                    <span class="brand-icon" id="avatarUsuario" aria-label="Avatar del lector">
+                        <i class="fa-regular fa-user" aria-hidden="true"></i>
+                    </span>
+                    <span id="bienvenidaUsuario">Hola, lector</span>
+                </div>
+                <a href="pages/login.html" class="btn-primary" data-cerrar-sesion>
+                    Cerrar sesión
                 </a>
 
             </div>
@@ -103,8 +103,8 @@
                             <i class="fa-solid fa-arrow-right"></i>
                         </a>
 
-                        <a href="pages/registro.html" class="btn-secondary">
-                            Únete a la comunidad
+                        <a href="pages/mi-lista.html" class="btn-secondary">
+                            Organiza mis lecturas
                         </a>
 
                     </div>
@@ -461,7 +461,7 @@
 
                     <a href="pages/comunidad.html">Comunidad</a>
 
-                    <a href="pages/registro.html">Registrarse</a>
+                    <a href="pages/gestion-libros.html">Gestión de libros</a>
 
                 </div>
 
@@ -470,7 +470,7 @@
 
                     <h4>Tu espacio</h4>
 
-                    <a href="pages/login.html">Iniciar sesión</a>
+                    <a href="pages/mi-lista.html">Mis listas</a>
 
                     <a href="pages/perfil.html">Mi perfil</a>
 
@@ -501,8 +501,14 @@
     <!-- Biblioteca de Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <!-- Prueba de conexión -->
-    <script type="module" src="./js/main.js"></script>
+    <script type="module">
+        import { iniciarPaginaPrivada } from "./js/controllers/authGuard.js";
+
+        await iniciarPaginaPrivada({
+            loginUrl: "pages/login.html",
+            scripts: [{ src: "./js/main.js", type: "module" }]
+        });
+    </script>
 
 </body>
 </html>

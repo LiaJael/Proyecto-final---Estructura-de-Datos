@@ -547,6 +547,7 @@ em { color: var(--oliva-2); }
 .book-author { margin-bottom: 16px; color: var(--nogal); font-size: .92rem; }
 .book-rating { margin-bottom: 24px; color: #A77B2F; font-size: .88rem; }
 .book-rating span { margin-left: 8px; color: #817D70; font-size: .76rem; }
+.book-rating #promedioEstrellas { color: #A77B2F; font-size: 1rem; letter-spacing: .08em; }
 .book-synopsis { max-width: 720px; margin: 20px 0; line-height: 1.9; }
 .book-metadata { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 13px; margin: 25px 0; }
 .book-metadata div { padding: 13px 15px; border-radius: 10px; background: var(--beige-claro); }
@@ -564,6 +565,9 @@ em { color: var(--oliva-2); }
 .review-form-bottom { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 .review-list { display: grid; gap: 15px; }
 .review-list article { padding: 19px 0; border-bottom: 1px solid var(--borde); }
+.review-item-heading { display: flex; justify-content: space-between; gap: 15px; margin-bottom: 8px; }
+.review-item-heading > div { display: grid; gap: 4px; }
+.review-rating { color: #A77B2F; }
 
 /* 11. Gestión de libros */
 .management-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 15px; margin-bottom: 25px; }
@@ -623,6 +627,7 @@ td { color: var(--tinta-suave); }
   color: var(--oliva);
   font-size: 2.2rem;
 }
+.avatar-placeholder img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .profile-card h2 { margin-bottom: 4px; font-size: 1.35rem; }
 .profile-card > p { font-size: .75rem; }
 .profile-bio { margin: 17px 0; font-size: .8rem; }
@@ -660,6 +665,7 @@ td { color: var(--tinta-suave); }
   color: var(--oliva);
   font-size: 1.2rem;
 }
+.reader-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .reader-card h3 { margin-bottom: 3px; font-size: 1.15rem; }
 .reader-card p { font-size: .75rem; }
 .reader-tag { display: inline-block; margin: 10px 5px 0 0; padding: 5px 9px; border-radius: 999px; background: var(--beige); color: var(--nogal); font-size: .65rem; }

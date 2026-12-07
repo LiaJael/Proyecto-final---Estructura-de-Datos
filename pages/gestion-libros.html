@@ -16,7 +16,7 @@
         />
         <link rel="stylesheet" href="../assets/css/styles.css" />
     </head>
-    <body>
+    <body hidden>
         <header class="main-header">
             <div class="header-container">
                 <a href="../index.html" class="brand"
@@ -33,7 +33,7 @@
                     <a class="btn-text" href="perfil.html"
                         ><i class="fa-regular fa-user"></i> Mi perfil</a
                     >
-                    <a class="btn-primary" href="login.html">Cerrar sesión</a>
+                    <a class="btn-primary" href="login.html" data-cerrar-sesion>Cerrar sesión</a>
                 </div>
             </div>
         </header>
@@ -70,7 +70,7 @@
                 <article>
                     <i class="fa-solid fa-circle-check"></i>
                     <div>
-                        <strong id="librosConRecursos">—</strong
+                        <strong id="librosConRecurso">—</strong
                         ><span>Libros con recursos</span>
                     </div>
                 </article>
@@ -104,18 +104,17 @@
                             ><input
                                 type="number"
                                 id="anioLibro"
-                                min="0"
-                                max="2100"
+                                min="1"
+                                max="2200"
                                 placeholder="2026"
                             />
                         </div>
                         <div class="form-group">
-                            <label for="paginasLibro">Páginas</label
+                            <label for="editorialLibro">Editorial</label
                             ><input
-                                type="number"
-                                id="paginasLibro"
-                                min="1"
-                                placeholder="320"
+                                type="text"
+                                id="editorialLibro"
+                                placeholder="Nombre de la editorial"
                             />
                         </div>
                     </div>
@@ -140,20 +139,32 @@
                         ></textarea>
                     </div>
                     <div class="form-group">
-                        <label for="portadaLibro">URL de portada</label
+                        <label for="portadaLibro">Archivo de portada</label
                         ><input
-                            type="url"
+                            type="file"
                             id="portadaLibro"
-                            placeholder="https://..."
+                            accept="image/jpeg,image/png,image/webp"
                         />
                     </div>
                     <div class="form-group">
-                        <label for="archivoLibro">Enlace de lectura o PDF</label
+                        <label for="archivoLibro">Enlace externo de lectura</label
                         ><input
                             type="url"
                             id="archivoLibro"
                             placeholder="https://..."
                         />
+                    </div>
+                    <div class="form-group">
+                        <label for="recursoPdfLibro">Archivo PDF de lectura</label
+                        ><input
+                            type="file"
+                            id="recursoPdfLibro"
+                            accept="application/pdf"
+                        />
+                        <small id="recursoActualLibro" hidden></small>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="quitarRecursoLibro" /> Quitar el recurso de lectura actual</label>
                     </div>
                     <div class="form-actions">
                         <button type="reset" class="btn-secondary">
@@ -210,7 +221,15 @@
 
         <!-- Supabase JavaScript SDK -->
         <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-        <script type="module" src="../js/controllers/librosController.js"></script>
+        <script type="module">
+            import { iniciarPaginaPrivada } from "../js/controllers/authGuard.js";
 
+            await iniciarPaginaPrivada({
+                loginUrl: "login.html",
+                scripts: [
+                    { src: "../js/controllers/librosController.js", type: "module" }
+                ]
+            });
+        </script>
     </body>
 </html>

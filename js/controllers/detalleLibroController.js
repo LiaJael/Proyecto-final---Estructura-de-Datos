@@ -1,11 +1,11 @@
 import { supabase } from "../config/supabaseClient.js";
+import { listasUsuario } from "../services/listasUsuarioLocal.js";
 
 const contenedor = document.querySelector("[data-detalle-libro]");
 
 if (contenedor) {
     const parametros = new URLSearchParams(window.location.search);
     const libroId = parametros.get("id");
-
     const portada = document.getElementById("portadaLibroDetalle");
     const genero = document.getElementById("generoLibroDetalle");
     const titulo = document.getElementById("tituloLibroDetalle");
@@ -16,12 +16,15 @@ if (contenedor) {
     const recurso = document.getElementById("recursoLibroDetalle");
     const botonLeido = document.getElementById("marcarLeido");
     const mensaje = document.getElementById("mensajeDetalleLibro");
+    const formularioResena = document.getElementById("reviewForm");
+    const listaResenas = document.getElementById("listaResenas");
+    let usuarioActualId = null;
 
     function mostrarMensaje(texto, tipo = "info") {
         if (window.Swal?.fire) {
             window.Swal.fire({
                 icon: tipo,
-                title: tipo === "success" ? "¡Listo!" : "Información",
+                title: tipo === "success" ? "¡Listo!" : tipo === "error" ? "No se pudo completar" : "Información",
                 text: texto
             });
         } else {
@@ -42,7 +45,22 @@ if (contenedor) {
         contenedor.hidden = true;
     }
 
-    function renderizarLibro(libro) {
+    async function obtenerUrlRecurso(libro) {
+        if (libro.resource_type === "external") return libro.resource_url;
+        if (libro.resource_type !== "pdf" || !libro.resource_path) return null;
+
+        const { data, error } = await supabase.storage
+            .from("book-pdfs")
+            .createSignedUrl(libro.resource_path, 300);
+        if (error) {
+            console.error("No se pudo crear el enlace temporal del PDF:", error);
+            mostrarMensaje("El libro se cargó, pero el recurso PDF no está disponible en este momento.", "error");
+            return null;
+        }
+        return data.signedUrl;
+    }
+
+    function renderizarLibro(libro, urlRecurso) {
         window.libroDetalleActual = libro;
         titulo.textContent = libro.titulo;
         autor.textContent = `Por ${libro.autor || "Autor desconocido"}`;
@@ -56,26 +74,122 @@ if (contenedor) {
             portada.src = urlPortada;
             portada.alt = `Portada de ${libro.titulo}`;
             portada.hidden = false;
+            document.getElementById("sinPortadaLibro").hidden = true;
         } else {
             portada.hidden = true;
             document.getElementById("sinPortadaLibro").hidden = false;
         }
 
-        if (libro.urlRecurso) {
-            recurso.href = libro.urlRecurso;
+        if (urlRecurso) {
+            recurso.href = urlRecurso;
             recurso.hidden = false;
         } else {
             recurso.hidden = true;
         }
 
-        const yaLeido = window.historialLectura?.obtenerLecturas()
+        const yaLeido = window.historialLectura.obtenerLecturas()
             .some((registro) => String(registro.id) === String(libro.id));
-        botonLeido.disabled = Boolean(yaLeido);
-        botonLeido.innerHTML = yaLeido
-            ? '<i class="fa-solid fa-check"></i> Agregado a mis leídos'
-            : '<i class="fa-solid fa-book-open"></i> Marcar como leído';
+        const primeroPendiente = listasUsuario.obtener().pendientes[0];
+        const esPrimeroPendiente = String(primeroPendiente?.id) === String(libro.id);
+        botonLeido.disabled = true;
+        botonLeido.textContent = yaLeido
+            ? "Agregado a mis leídos"
+            : esPrimeroPendiente
+                ? "Completar (pendiente de habilitación)"
+                : "Agrega el libro a pendientes";
         botonLeido.dataset.libroId = libro.id;
         contenedor.hidden = false;
+    }
+
+    function actualizarPromedio(resenas) {
+        const total = resenas.length;
+        const promedio = total
+            ? resenas.reduce((suma, resena) => suma + resena.rating, 0) / total
+            : 0;
+        const estrellas = document.getElementById("promedioEstrellas");
+        estrellas.textContent = `${"★".repeat(Math.round(promedio))}${"☆".repeat(5 - Math.round(promedio))}`;
+        estrellas.setAttribute("aria-label", `Calificación promedio: ${promedio.toFixed(1)} de 5`);
+        document.getElementById("promedioCalificacion").textContent = promedio.toFixed(1);
+        document.getElementById("contadorResenas").textContent =
+            `${total} ${total === 1 ? "reseña" : "reseñas"}`;
+    }
+
+    function crearTarjetaResena(resena, nombreAutor) {
+        const tarjeta = document.createElement("article");
+        tarjeta.className = "review-item";
+        const encabezado = document.createElement("div");
+        encabezado.className = "review-item-heading";
+        const identidad = document.createElement("div");
+        const autorResena = document.createElement("strong");
+        autorResena.textContent = nombreAutor;
+        const estrellas = document.createElement("span");
+        estrellas.className = "review-rating";
+        estrellas.textContent = `${"★".repeat(resena.rating)}${"☆".repeat(5 - resena.rating)}`;
+        estrellas.setAttribute("aria-label", `${resena.rating} de 5 estrellas`);
+        identidad.append(autorResena, estrellas);
+        const fecha = document.createElement("small");
+        fecha.textContent = new Date(resena.created_at).toLocaleDateString("es-HN");
+        encabezado.append(identidad, fecha);
+
+        const comentario = document.createElement("p");
+        comentario.textContent = resena.comment || "Sin comentario.";
+        tarjeta.append(encabezado, comentario);
+        if (resena.user_id === usuarioActualId) {
+            const eliminar = document.createElement("button");
+            eliminar.type = "button";
+            eliminar.className = "btn-secondary review-delete";
+            eliminar.dataset.eliminarResena = resena.id;
+            eliminar.textContent = "Eliminar mi reseña";
+            tarjeta.appendChild(eliminar);
+        }
+        return tarjeta;
+    }
+
+    async function consultarResenasCompletas() {
+        const resenas = [];
+        const tamanoPagina = 500;
+        for (let desde = 0; ; desde += tamanoPagina) {
+            const { data, error } = await supabase
+                .from("book_reviews")
+                .select("id, user_id, rating, comment, created_at")
+                .eq("book_id", libroId)
+                .order("created_at", { ascending: false })
+                .order("id", { ascending: true })
+                .range(desde, desde + tamanoPagina - 1);
+            if (error) throw error;
+            resenas.push(...data);
+            if (data.length < tamanoPagina) return resenas;
+        }
+    }
+
+    async function cargarResenas() {
+        const resenas = await consultarResenasCompletas();
+        const idsUsuarios = [...new Set(resenas.map((resena) => resena.user_id))];
+        let perfilesPorId = new Map();
+        for (let desde = 0; desde < idsUsuarios.length; desde += 100) {
+            const { data: perfiles, error: errorPerfiles } = await supabase
+                .from("profiles")
+                .select("id, display_name")
+                .in("id", idsUsuarios.slice(desde, desde + 100));
+            if (errorPerfiles) throw errorPerfiles;
+            perfiles.forEach((perfil) => perfilesPorId.set(perfil.id, perfil.display_name));
+        }
+
+        listaResenas.replaceChildren();
+        if (!resenas.length) {
+            const vacio = document.createElement("p");
+            vacio.className = "empty-message";
+            vacio.textContent = "Todavía no hay reseñas. ¡Puedes ser la primera persona en compartir su opinión!";
+            listaResenas.appendChild(vacio);
+        } else {
+            resenas.forEach((resena) => {
+                listaResenas.appendChild(crearTarjetaResena(
+                    resena,
+                    perfilesPorId.get(resena.user_id) || "Lector"
+                ));
+            });
+        }
+        actualizarPromedio(resenas);
     }
 
     async function cargarLibro() {
@@ -85,6 +199,12 @@ if (contenedor) {
         }
 
         try {
+            await listasUsuario.inicializar();
+            await window.historialLectura.cargarHistorial();
+            const { data: usuarioData, error: errorUsuario } = await supabase.auth.getUser();
+            if (errorUsuario) throw errorUsuario;
+            usuarioActualId = usuarioData.user.id;
+
             const { data, error } = await supabase
                 .from("books")
                 .select(`
@@ -97,13 +217,13 @@ if (contenedor) {
                     cover_path,
                     resource_type,
                     resource_url,
+                    resource_path,
                     added_by,
                     created_at,
                     book_categories (category_id, categories (id, name, category_type))
                 `)
                 .eq("id", libroId)
                 .maybeSingle();
-
             if (error) throw error;
             if (!data) {
                 mostrarError("No encontramos este libro. Puede que haya sido eliminado del catálogo.");
@@ -114,7 +234,6 @@ if (contenedor) {
             const categoriaGenero = relaciones
                 .map((relacion) => relacion.categories)
                 .find((categoria) => categoria?.category_type === "genre");
-
             const libro = {
                 id: data.id,
                 titulo: data.title,
@@ -123,47 +242,74 @@ if (contenedor) {
                 anio: data.publication_year,
                 descripcion: data.description,
                 portada: data.cover_path,
+                tipoRecurso: data.resource_type,
                 urlRecurso: data.resource_url,
+                rutaRecurso: data.resource_path,
                 nombreGenero: categoriaGenero?.name || "Sin género"
             };
-            renderizarLibro(libro);
+            const urlRecurso = await obtenerUrlRecurso(data);
+            renderizarLibro(libro, urlRecurso);
+            await cargarResenas();
         } catch (error) {
             console.error("No se pudo cargar el detalle del libro:", error);
-            mostrarError("No fue posible cargar la información del libro. Revisa tu conexión e inténtalo nuevamente.");
+            mostrarError("No fue posible cargar el libro o tus reseñas. Revisa tu conexión e inténtalo nuevamente.");
         }
     }
 
-    botonLeido.addEventListener("click", () => {
-        if (!window.historialLectura) {
-            mostrarMensaje("No se pudo iniciar el historial de lectura. Verifica que los archivos del TDA Pila estén cargados.", "error");
+    formularioResena.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        if (!libroId || !usuarioActualId) return;
+        const boton = formularioResena.querySelector('button[type="submit"]');
+        const rating = Number(document.getElementById("calificacion").value);
+        const comment = document.getElementById("comentario").value.trim();
+        if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+            mostrarMensaje("Selecciona una calificación de 1 a 5 estrellas.", "error");
             return;
         }
 
-        const libro = window.libroDetalleActual;
-        if (!libro) return;
-
-        const yaExiste = window.historialLectura
-            .obtenerLecturas()
-            .some((registro) => String(registro.id) === String(libro.id));
-
-        if (yaExiste) {
-            mostrarMensaje("Este libro ya aparece en tu historial de lectura.");
-            return;
-        }
-
+        boton.disabled = true;
         try {
-            window.historialLectura.agregarLectura({
-                id: libro.id,
-                titulo: libro.titulo,
-                autor: libro.autor,
-                portada: obtenerUrlPortada(libro.portada)
-            });
-            mostrarMensaje("El libro se agregó a tu historial de lectura.", "success");
-            botonLeido.textContent = "Agregado a mis leídos";
-            botonLeido.disabled = true;
+            const { error } = await supabase
+                .from("book_reviews")
+                .upsert({
+                    user_id: usuarioActualId,
+                    book_id: libroId,
+                    rating,
+                    comment: comment || null
+                }, { onConflict: "user_id,book_id" });
+            if (error) throw error;
+            formularioResena.reset();
+            await cargarResenas();
+            mostrarMensaje("Tu reseña se guardó correctamente.", "success");
         } catch (error) {
-            console.error("No se pudo registrar la lectura:", error);
-            mostrarMensaje(error.message, "error");
+            console.error("No se pudo guardar la reseña:", error);
+            mostrarMensaje(`No se pudo guardar tu reseña: ${error.message}`, "error");
+        } finally {
+            boton.disabled = false;
+        }
+    });
+
+    listaResenas.addEventListener("click", async (evento) => {
+        const boton = evento.target.closest("[data-eliminar-resena]");
+        if (!boton || !usuarioActualId) return;
+        if (!window.confirm("¿Deseas eliminar tu reseña?")) return;
+        boton.disabled = true;
+        try {
+            const { data, error } = await supabase
+                .from("book_reviews")
+                .delete()
+                .eq("id", boton.dataset.eliminarResena)
+                .eq("user_id", usuarioActualId)
+                .select("id")
+                .maybeSingle();
+            if (error) throw error;
+            if (!data) throw new Error("No se encontró tu reseña o no tienes permiso para eliminarla.");
+            await cargarResenas();
+            mostrarMensaje("Tu reseña se eliminó correctamente.", "success");
+        } catch (error) {
+            console.error("No se pudo eliminar la reseña:", error);
+            mostrarMensaje(`No se pudo eliminar tu reseña: ${error.message}`, "error");
+            boton.disabled = false;
         }
     });
 

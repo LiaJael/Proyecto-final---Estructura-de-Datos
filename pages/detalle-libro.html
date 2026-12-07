@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="../assets/css/styles.css">
 </head>
-<body>
+<body hidden>
 
 <header class="main-header">
   <div class="header-container">
@@ -22,7 +22,7 @@
     </nav>
     <div class="header-actions">
       <a class="btn-text" href="perfil.html"><i class="fa-regular fa-user"></i> Mi perfil</a>
-      <a class="btn-primary" href="login.html">Cerrar sesión</a>
+      <a class="btn-primary" href="login.html" data-cerrar-sesion>Cerrar sesión</a>
     </div>
   </div>
 </header>
@@ -36,7 +36,7 @@
       <span class="section-eyebrow" id="generoLibroDetalle">CARGANDO LIBRO</span>
       <h1 id="tituloLibroDetalle">Cargando...</h1>
       <p class="book-author" id="autorLibroDetalle"></p>
-      <div class="book-rating"><span aria-label="Calificación de ejemplo">★★★★★</span><strong>4.8</strong><small>Calificación de lectores</small></div>
+      <div class="book-rating"><span id="promedioEstrellas" aria-label="Calificación promedio">☆☆☆☆☆</span><strong id="promedioCalificacion">0.0</strong><small id="contadorResenas">0 reseñas</small></div>
       <p class="book-synopsis" id="sinopsisLibroDetalle">Cargando descripción...</p>
       <div class="book-metadata"><div><small>PUBLICACIÓN</small><strong id="anioLibroDetalle">—</strong></div><div><small>EDITORIAL</small><strong id="editorialLibroDetalle">—</strong></div></div>
       <div class="detail-actions"><button class="btn-primary" id="marcarLeido" type="button" disabled><i class="fa-solid fa-book-open"></i> Marcar como leído</button></div>
@@ -55,9 +55,18 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../js/TDAS/pila.js"></script>
-<script src="../js/adapters/PilaHistorial.js"></script>
-<script src="../js/services/historialLectura.js"></script>
-<script type="module" src="../js/controllers/detalleLibroController.js"></script>
+<script type="module">
+  import { iniciarPaginaPrivada } from "../js/controllers/authGuard.js";
+
+  await iniciarPaginaPrivada({
+    loginUrl: "login.html",
+    scripts: [
+      { src: "../js/TDAS/pila.js", type: "classic" },
+      { src: "../js/adapters/PilaHistorial.js", type: "classic" },
+      { src: "../js/services/historialLectura.js", type: "module" },
+      { src: "../js/controllers/detalleLibroController.js", type: "module" }
+    ]
+  });
+</script>
 </body>
 </html>

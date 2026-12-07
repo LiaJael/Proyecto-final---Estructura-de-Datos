@@ -14,6 +14,7 @@ export class Libro {
         this.portada = registro.cover_path ?? null;
         this.tipoRecurso = registro.resource_type ?? "none";
         this.urlRecurso = registro.resource_url ?? null;
+        this.rutaRecurso = registro.resource_path ?? null;
         this.agregadoPor = registro.added_by ?? null;
         this.fechaCreacion = registro.created_at ?? null;
 
