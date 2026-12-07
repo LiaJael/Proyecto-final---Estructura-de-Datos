@@ -7,6 +7,12 @@ import {
     obtenerUsuarioActual
 } from "../services/libroService.js";
 import { ListaEnlazada } from "../TDAS/ListaEnlazada.js";
+import {
+    error as mostrarError,
+    exito as mostrarExito,
+    mostrar as mostrarAlerta,
+    confirmar as confirmarAlerta
+} from "../services/alertasService.js";
 
 const formulario = document.getElementById("formularioLibro");
 
@@ -22,14 +28,6 @@ if (formulario) {
     let libros = [];
     let generos = [];
     let usuarioId = null;
-
-    function mostrarMensaje(titulo, mensaje, tipo = "info") {
-        if (window.Swal?.fire) {
-            window.Swal.fire({ icon: tipo, title: titulo, text: mensaje });
-        } else {
-            window.alert(`${titulo}\n${mensaje}`);
-        }
-    }
 
     function crearCelda(texto) {
         const celda = document.createElement("td");
@@ -169,7 +167,7 @@ if (formulario) {
             renderizarTabla();
         } catch (error) {
             console.error("Error al cargar la gestión de libros:", error);
-            mostrarMensaje("No se pudieron cargar los libros", error.message, "error");
+            mostrarError(error.message, { title: "No se pudieron cargar los libros" });
         }
     }
 
@@ -197,14 +195,16 @@ if (formulario) {
         try {
             if (id) {
                 const resultado = await actualizarLibro(id, datos);
-                mostrarMensaje(
-                    resultado.warning ? "Libro actualizado con advertencias" : "Libro actualizado",
+                mostrarAlerta(
                     resultado.warning || "Los cambios se guardaron correctamente.",
-                    resultado.warning ? "warning" : "success"
+                    {
+                        icon: resultado.warning ? "warning" : "success",
+                        title: resultado.warning ? "Libro actualizado con advertencias" : "Libro actualizado"
+                    }
                 );
             } else {
                 await crearLibro(datos);
-                mostrarMensaje("Libro registrado", "El libro se agregó a la biblioteca.", "success");
+                mostrarExito("El libro se agregó a la biblioteca.", { title: "Libro registrado" });
             }
 
             formulario.reset();
@@ -212,7 +212,7 @@ if (formulario) {
             await cargarDatos();
         } catch (error) {
             console.error("Error al guardar el libro:", error);
-            mostrarMensaje("No se pudo guardar el libro", error.message, "error");
+            mostrarError(error.message, { title: "No se pudo guardar el libro" });
             await cargarDatos();
         } finally {
             botonGuardar.disabled = false;
@@ -266,21 +266,23 @@ if (formulario) {
             return;
         }
 
-        const confirmar = window.confirm(`¿Deseas eliminar "${libro.titulo}"? Esta acción no se puede deshacer.`);
+        const confirmar = await confirmarAlerta(`¿Deseas eliminar "${libro.titulo}"? Esta acción no se puede deshacer.`);
         if (!confirmar) return;
 
         boton.disabled = true;
         try {
             const resultado = await eliminarLibro(libro.id);
-            mostrarMensaje(
-                resultado.warning ? "Libro eliminado con advertencias" : "Libro eliminado",
+            mostrarAlerta(
                 resultado.warning || "El registro se eliminó correctamente.",
-                resultado.warning ? "warning" : "success"
+                {
+                    icon: resultado.warning ? "warning" : "success",
+                    title: resultado.warning ? "Libro eliminado con advertencias" : "Libro eliminado"
+                }
             );
             await cargarDatos();
         } catch (error) {
             console.error("Error al eliminar el libro:", error);
-            mostrarMensaje("No se pudo eliminar", error.message, "error");
+            mostrarError(error.message, { title: "No se pudo eliminar" });
             await cargarDatos();
         } finally {
             boton.disabled = false;

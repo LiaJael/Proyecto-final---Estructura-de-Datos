@@ -1,4 +1,8 @@
 import { registrarUsuario } from "../services/authService.js";
+import {
+    advertencia as mostrarAdvertencia,
+    informacion as mostrarInformacion
+} from "../services/alertasService.js";
 
 const formulario = document.getElementById("registroForm");
 const MENSAJE_REGISTRO_NEUTRAL =
@@ -18,7 +22,7 @@ if (formulario) {
 
         // Comprobar que las contraseñas coincidan
         if (password !== confirmarPassword) {
-            alert("Las contraseñas no coinciden.");
+            mostrarAdvertencia("Las contraseñas no coinciden.");
             return;
         }
 
@@ -34,7 +38,7 @@ if (formulario) {
             const identidades = usuario?.identities;
 
             if (!usuario?.id || !Array.isArray(identidades) || identidades.length === 0) {
-                window.alert(MENSAJE_REGISTRO_NEUTRAL);
+                mostrarInformacion(MENSAJE_REGISTRO_NEUTRAL);
                 return;
             }
 
@@ -42,18 +46,18 @@ if (formulario) {
             if (usuarioSesionId && usuarioSesionId === usuario.id) {
                 window.location.replace("../index.html");
             } else if (!data?.session) {
-                window.alert(
+                mostrarInformacion(
                     "Supabase recibió la solicitud. Revisa tu correo para completar la confirmación antes de iniciar sesión."
                 );
                 formulario.reset();
             } else {
-                window.alert(MENSAJE_REGISTRO_NEUTRAL);
+                mostrarInformacion(MENSAJE_REGISTRO_NEUTRAL);
             }
 
         } catch (error) {
 
             console.error("Error al registrar usuario:", error);
-            window.alert(MENSAJE_REGISTRO_NEUTRAL);
+            mostrarInformacion(MENSAJE_REGISTRO_NEUTRAL);
 
         } finally {
             boton.disabled = false;

@@ -5,6 +5,12 @@ import {
     reintentarSincronizacionLectura,
     COMPLETAR_LECTURA_HABILITADO
 } from "../services/completarLectura.js";
+import {
+    error as mostrarAlertaError,
+    exito as mostrarExito,
+    informacion as mostrarInformacion,
+    confirmar as confirmarAlerta
+} from "../services/alertasService.js";
 
 const contenedor = document.querySelector("[data-detalle-libro]");
 
@@ -44,22 +50,10 @@ if (contenedor) {
                 renderizarLibro(window.libroDetalleActual, urlRecursoActual);
             } else {
                 botonReintentar.disabled = false;
-                mostrarMensaje("La sincronización todavía no está disponible. Puedes reintentarlo.", "error");
+                mostrarAlertaError("La sincronización todavía no está disponible. Puedes reintentarlo.");
             }
         });
         accionesDetalle.appendChild(botonReintentar);
-    }
-
-    function mostrarMensaje(texto, tipo = "info") {
-        if (window.Swal?.fire) {
-            window.Swal.fire({
-                icon: tipo,
-                title: tipo === "success" ? "¡Listo!" : tipo === "error" ? "No se pudo completar" : "Información",
-                text: texto
-            });
-        } else {
-            window.alert(texto);
-        }
     }
 
     function obtenerUrlPortada(ruta) {
@@ -84,7 +78,7 @@ if (contenedor) {
             .createSignedUrl(libro.resource_path, 300);
         if (error) {
             console.error("No se pudo crear el enlace temporal del PDF:", error);
-            mostrarMensaje("El libro se cargó, pero el recurso PDF no está disponible en este momento.", "error");
+            mostrarAlertaError("El libro se cargó, pero el recurso PDF no está disponible en este momento.");
             return null;
         }
         return data.signedUrl;
@@ -154,7 +148,7 @@ if (contenedor) {
     const idLibro = botonLeido.dataset.libroId;
 
     if (!idLibro || !usuarioActualId) {
-        mostrarMensaje("Debes iniciar sesión para completar una lectura.", "error");
+        mostrarAlertaError("Debes iniciar sesión para completar una lectura.");
         return;
     }
 
@@ -163,9 +157,8 @@ if (contenedor) {
 
     // Verificar nuevamente que sea el primer libro de la cola.
     if (String(primeroPendiente?.id) !== String(idLibro)) {
-        mostrarMensaje(
+        mostrarInformacion(
             "Debes completar primero el libro que encabeza tu lista de pendientes.",
-            "info"
         );
         return;
     }
@@ -179,10 +172,7 @@ if (contenedor) {
         if (!resultado.synchronized) {
             botonLeido.dataset.completadoRemotamente = "true";
             renderizarLibro(window.libroDetalleActual, urlRecursoActual);
-            mostrarMensaje(
-                "La lectura se completó, pero la interfaz necesita sincronizarse nuevamente.",
-                "info"
-            );
+            mostrarInformacion("La lectura se completó, pero la interfaz necesita sincronizarse nuevamente.");
             mostrarReintentoSincronizacion();
             return;
         }
@@ -194,19 +184,15 @@ if (contenedor) {
         // Actualizar el botón y el estado del libro.
         renderizarLibro(window.libroDetalleActual, urlRecursoActual);
 
-        mostrarMensaje(
-            "¡Felicidades! El libro se agregó a tu historial de lectura.",
-            "success"
-        );
+        mostrarExito("¡Felicidades! El libro se agregó a tu historial de lectura.");
 
     } catch (error) {
         console.error("No se pudo completar la lectura:", error);
 
-        mostrarMensaje(
+        mostrarAlertaError(
             error.fase === "remota"
                 ? `No se pudo completar la lectura: ${error.message}`
-                : error.message,
-            "error"
+                : error.message
         );
 
         // Recuperar el estado correcto del botón.
@@ -382,7 +368,7 @@ if (contenedor) {
         const rating = Number(document.getElementById("calificacion").value);
         const comment = document.getElementById("comentario").value.trim();
         if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-            mostrarMensaje("Selecciona una calificación de 1 a 5 estrellas.", "error");
+            mostrarAlertaError("Selecciona una calificación de 1 a 5 estrellas.");
             return;
         }
 
@@ -399,10 +385,10 @@ if (contenedor) {
             if (error) throw error;
             formularioResena.reset();
             await cargarResenas();
-            mostrarMensaje("Tu reseña se guardó correctamente.", "success");
+            mostrarExito("Tu reseña se guardó correctamente.");
         } catch (error) {
             console.error("No se pudo guardar la reseña:", error);
-            mostrarMensaje(`No se pudo guardar tu reseña: ${error.message}`, "error");
+            mostrarAlertaError(`No se pudo guardar tu reseña: ${error.message}`);
         } finally {
             boton.disabled = false;
         }
@@ -411,7 +397,7 @@ if (contenedor) {
     listaResenas.addEventListener("click", async (evento) => {
         const boton = evento.target.closest("[data-eliminar-resena]");
         if (!boton || !usuarioActualId) return;
-        if (!window.confirm("¿Deseas eliminar tu reseña?")) return;
+        if (!await confirmarAlerta("¿Deseas eliminar tu reseña?")) return;
         boton.disabled = true;
         try {
             const { data, error } = await supabase
@@ -424,10 +410,10 @@ if (contenedor) {
             if (error) throw error;
             if (!data) throw new Error("No se encontró tu reseña o no tienes permiso para eliminarla.");
             await cargarResenas();
-            mostrarMensaje("Tu reseña se eliminó correctamente.", "success");
+            mostrarExito("Tu reseña se eliminó correctamente.");
         } catch (error) {
             console.error("No se pudo eliminar la reseña:", error);
-            mostrarMensaje(`No se pudo eliminar tu reseña: ${error.message}`, "error");
+            mostrarAlertaError(`No se pudo eliminar tu reseña: ${error.message}`);
             boton.disabled = false;
         }
     });

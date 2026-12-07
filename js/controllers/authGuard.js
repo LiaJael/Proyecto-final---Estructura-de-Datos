@@ -1,4 +1,5 @@
 import { cerrarSesion, obtenerSesionActual } from "../services/authService.js";
+import { error as mostrarError } from "../services/alertasService.js";
 
 let sesionProtegidaPromise;
 
@@ -39,7 +40,7 @@ function conectarCierreSesion(urlLogin) {
                 window.location.replace(urlLogin);
             } catch (error) {
                 console.error("No se pudo cerrar la sesión:", error);
-                window.alert("No se pudo cerrar la sesión. Inténtalo de nuevo.");
+                mostrarError("No se pudo cerrar la sesión. Inténtalo de nuevo.");
                 cierreEnCurso = false;
                 control.removeAttribute("aria-disabled");
             }
@@ -59,7 +60,7 @@ export async function iniciarPaginaPrivada({ loginUrl, scripts = [] } = {}) {
         sesion = await obtenerSesionProtegida();
     } catch (error) {
         console.error("No se pudo verificar la sesión:", error);
-        window.alert("No fue posible verificar tu sesión. Comprueba tu conexión e inténtalo de nuevo.");
+        mostrarError("No fue posible verificar tu sesión. Comprueba tu conexión e inténtalo de nuevo.");
         return null;
     }
 
@@ -85,7 +86,7 @@ export async function iniciarPaginaPrivada({ loginUrl, scripts = [] } = {}) {
         }
     } catch (error) {
         console.error("No se pudieron iniciar las funciones privadas:", error);
-        window.alert("No se pudieron cargar las funciones de esta página. Recarga e inténtalo de nuevo.");
+        mostrarError("No se pudieron cargar las funciones de esta página. Recarga e inténtalo de nuevo.");
         return null;
     }
 

@@ -1,4 +1,5 @@
 import { supabase } from "../config/supabaseClient.js";
+import { error as mostrarError } from "../services/alertasService.js";
 
 const contenedor = document.getElementById("listaLectores");
 const filtro = document.getElementById("filtroLectores");
@@ -8,14 +9,6 @@ if (contenedor && window.GrafoComunidad) {
     let usuarios = [];
     let usuarioActualId = null;
     const grafo = new window.GrafoComunidad();
-
-    function mostrarError(mensaje) {
-        if (window.Swal?.fire) {
-            window.Swal.fire({ icon: "error", title: "No se pudo actualizar la comunidad", text: mensaje });
-        } else {
-            window.alert(`No se pudo actualizar la comunidad: ${mensaje}`);
-        }
-    }
 
     function obtenerUrlAvatar(ruta) {
         if (!ruta) return "";

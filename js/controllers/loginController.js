@@ -1,4 +1,5 @@
 import { iniciarSesion } from "../services/authService.js";
+import { error as mostrarError } from "../services/alertasService.js";
 
 const formulario = document.getElementById("loginForm");
 
@@ -31,7 +32,7 @@ if (formulario) {
             const usuarioId = data?.session?.user?.id;
 
             if (!usuarioId) {
-                window.alert("Supabase no devolvió una sesión válida. Inténtalo de nuevo.");
+                mostrarError("Supabase no devolvió una sesión válida. Inténtalo de nuevo.");
                 return;
             }
 
@@ -39,7 +40,7 @@ if (formulario) {
 
         } catch (error) {
             console.error("Error al iniciar sesión:", error);
-            window.alert(mensajeErrorLogin(error));
+            mostrarError(mensajeErrorLogin(error));
 
         } finally {
             boton.disabled = false;

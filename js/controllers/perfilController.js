@@ -1,4 +1,9 @@
 import { supabase } from "../config/supabaseClient.js";
+import {
+    advertencia as mostrarAdvertencia,
+    error as mostrarError,
+    exito as mostrarExito
+} from "../services/alertasService.js";
 
 const formPerfil = document.getElementById("perfilForm");
 const formIntereses = document.getElementById("interesesForm");
@@ -12,10 +17,6 @@ let perfilActual = null;
 let categorias = [];
 let interesesActuales = new Set();
 let urlTemporalFoto = null;
-
-function mostrarMensaje(mensaje) {
-    window.alert(mensaje);
-}
 
 function urlAvatar(ruta) {
     if (!ruta) return "";
@@ -156,7 +157,7 @@ async function guardarPerfil(evento) {
     const bio = document.getElementById("biografia").value.trim();
     const archivo = campoFoto.files?.[0] || null;
     if (!displayName) {
-        mostrarMensaje("Escribe un nombre visible.");
+        mostrarAdvertencia("Escribe un nombre visible.");
         return;
     }
 
@@ -209,7 +210,7 @@ async function guardarPerfil(evento) {
             }
         }
         if (mensajeLimpieza) mensajes.push(mensajeLimpieza.trim());
-        mostrarMensaje(mensajes.join(" "));
+        mostrarExito(mensajes.join(" "));
         campoFoto.value = "";
     } catch (error) {
         const errorLimpieza = await eliminarFotografiaTemporal(nuevaRutaAvatar);
@@ -217,7 +218,7 @@ async function guardarPerfil(evento) {
             ? " La fotografía cargada quedó sin asociar y requiere limpieza manual."
             : "";
         console.error("No se pudo actualizar el perfil:", error);
-        mostrarMensaje(`No se pudo actualizar el perfil: ${error.message}.${detalleLimpieza}`);
+        mostrarError(`No se pudo actualizar el perfil: ${error.message}.${detalleLimpieza}`);
     }
 }
 
@@ -261,7 +262,7 @@ async function guardarPreferencias(evento) {
         }
 
         interesesActuales = conjuntoSeleccionado;
-        mostrarMensaje("Tus preferencias se guardaron correctamente.");
+        mostrarExito("Tus preferencias se guardaron correctamente.");
     } catch (error) {
         console.error("No se pudieron guardar las preferencias:", error);
         try {
@@ -269,7 +270,7 @@ async function guardarPreferencias(evento) {
         } catch (errorRecarga) {
             console.error("No se pudieron recargar las preferencias después del error:", errorRecarga);
         }
-        mostrarMensaje(`No se pudieron guardar todas tus preferencias: ${error.message}. Se recargaron los valores confirmados por Supabase.`);
+        mostrarError(`No se pudieron guardar todas tus preferencias: ${error.message}. Se recargaron los valores confirmados por Supabase.`);
     }
 }
 
@@ -289,6 +290,6 @@ if (formPerfil && formIntereses) {
         })
         .catch((error) => {
             console.error("Error al cargar el perfil:", error);
-            mostrarMensaje(`No fue posible cargar tu perfil: ${error.message}`);
+            mostrarError(`No fue posible cargar tu perfil: ${error.message}`);
         });
 }

@@ -4,6 +4,7 @@ import {
     reintentarSincronizacionLectura,
     COMPLETAR_LECTURA_HABILITADO
 } from "../services/completarLectura.js";
+import { error as mostrarError } from "../services/alertasService.js";
 
 const contenedor = document.getElementById("misListasContenido");
 if (contenedor) {
@@ -11,14 +12,6 @@ if (contenedor) {
     let listaActual = "favoritos";
     const completadasRemotamente = new Set();
     const sincronizacionesPendientes = new Map();
-
-    function mostrarError(mensaje) {
-        if (window.Swal?.fire) {
-            window.Swal.fire({ icon: "error", title: "No se pudo completar la acción", text: mensaje });
-        } else {
-            window.alert(`No se pudo completar la acción: ${mensaje}`);
-        }
-    }
 
     function crearTarjeta(libro, tipo, esPrimero) {
         const articulo = document.createElement("article");

@@ -1,23 +1,8 @@
 import { listasUsuario } from "../services/listasUsuarioLocal.js";
+import { toast } from "../services/alertasService.js";
 
 const catalogo = document.getElementById("catalogoLibros");
 if (catalogo) {
-    let avisoTimer;
-
-    function mostrarAviso(mensaje) {
-        let aviso = document.getElementById("avisoListas");
-        if (!aviso) {
-            aviso = document.createElement("div");
-            aviso.id = "avisoListas";
-            aviso.className = "lista-toast";
-            document.body.appendChild(aviso);
-        }
-        aviso.textContent = mensaje;
-        aviso.classList.add("visible");
-        clearTimeout(avisoTimer);
-        avisoTimer = window.setTimeout(() => aviso.classList.remove("visible"), 3000);
-    }
-
     function datosTarjeta(tarjeta) {
         const enlace = tarjeta.querySelector('a[href*="detalle-libro.html"]');
         const url = enlace?.getAttribute("href") || "";
@@ -89,10 +74,10 @@ if (catalogo) {
             const mensaje = boton.dataset.tipoLista === "favoritos"
                 ? (agregado ? "Añadido a favoritos" : "Quitado de favoritos")
                 : (agregado ? "Añadido a tu cola de lectura" : "Quitado de pendientes");
-            mostrarAviso(mensaje);
+            toast(mensaje, { icon: "success" });
         } catch (error) {
             console.error("No se pudo actualizar la lista de lectura:", error);
-            mostrarAviso(`No se guardó el cambio: ${error.message}`);
+            toast(`No se guardó el cambio: ${error.message}`, { icon: "error" });
         } finally {
             boton.disabled = false;
         }
@@ -105,6 +90,6 @@ if (catalogo) {
         })
         .catch((error) => {
             console.error("No se pudieron cargar las listas del usuario:", error);
-            mostrarAviso(`No se pudieron cargar tus listas: ${error.message}`);
+            toast(`No se pudieron cargar tus listas: ${error.message}`, { icon: "error" });
         });
 }
