@@ -2,7 +2,7 @@ import { supabase } from "../config/supabaseClient.js";
 import { listasUsuario } from "./listasUsuarioLocal.js";
 
 // Punto de activación: cambiar a true solo después de revisar y aplicar la migración FIFO.
-export const COMPLETAR_LECTURA_HABILITADO = false;
+export const COMPLETAR_LECTURA_HABILITADO = true;
 let sincronizacionPendiente = null;
 
 export async function sincronizarLectura(idLibro) {

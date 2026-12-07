@@ -61,8 +61,12 @@ if (contenedor) {
             completar.className = "btn-primary";
             completar.dataset.completarId = libro.id;
             completar.disabled = !COMPLETAR_LECTURA_HABILITADO || !esPrimero;
-            completar.title = "Se habilitara despues de aplicar la migracion FIFO en Supabase.";
-            completar.textContent = esPrimero ? "Completar (pendiente de habilitación)" : "Espera tu turno";
+            completar.title = COMPLETAR_LECTURA_HABILITADO
+                ? "Mueve este libro al historial de lectura."
+                : "La lectura se habilitará después de validar la función FIFO en Supabase.";
+            completar.textContent = COMPLETAR_LECTURA_HABILITADO
+                ? "Marcar como leído"
+                : "Lectura próximamente";
             if (esPrimero) acciones.appendChild(completar);
         }
 
@@ -120,10 +124,10 @@ if (contenedor) {
         libros.forEach((libro, indice) => {
             grid.appendChild(crearTarjeta(libro, listaActual, indice === 0));
         });
-        if (listaActual === "pendientes") {
+        if (listaActual === "pendientes" && !COMPLETAR_LECTURA_HABILITADO) {
             const aviso = document.createElement("p");
             aviso.className = "empty-message";
-            aviso.textContent = "Completar una lectura estará disponible cuando Supabase valide que se trata del primer libro de la cola.";
+            aviso.textContent = "La acción de completar una lectura estará disponible cuando se valide la función FIFO en Supabase.";
             contenedor.append(aviso, grid);
         } else {
             contenedor.appendChild(grid);
