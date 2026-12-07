@@ -23,7 +23,14 @@ function crearTarjeta(libro) {
     fecha.textContent = libro.fechaLectura
         ? `Leído el ${new Date(libro.fechaLectura).toLocaleDateString("es-HN")}`
         : "Fecha no disponible";
-    informacion.append(titulo, autor, fecha);
+    const acciones = document.createElement("div");
+    acciones.className = "reading-history-actions";
+    const consultar = document.createElement("a");
+    consultar.className = "btn-secondary";
+    consultar.href = `detalle-libro.html?id=${encodeURIComponent(libro.id)}`;
+    consultar.textContent = "Consultar libro";
+    acciones.appendChild(consultar);
+    informacion.append(titulo, autor, fecha, acciones);
     tarjeta.append(imagen, informacion);
     return tarjeta;
 }

@@ -1,51 +1,18 @@
 <!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi lista | Oliva &amp; Pergamino</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="../assets/css/styles.css">
-  </head>
-
-  <body hidden>
-
-    <!-- Navegación lateral compartida -->
-    <div id="app-sidebar-root"></div>
-
-    <main class="page-container">
-      <section class="page-intro"><span class="section-eyebrow">TUS PRÓXIMAS LECTURAS</span><h1>Tu rincón de <em>lectura.</em></h1><p>Reúne tus libros favoritos y guarda los que quieres leer después.</p></section>
-      <section class="listas-tabs" aria-label="Mis listas">
-        <button type="button" class="lista-tab activo" data-ver-lista="favoritos" aria-pressed="true"><i class="fa-regular fa-heart"></i> Mis favoritos</button>
-        <button type="button" class="lista-tab" data-ver-lista="pendientes" aria-pressed="false"><i class="fa-regular fa-bookmark"></i> Quiero leer</button>
-      </section>
-      <section id="misListasContenido" aria-live="polite"></section>
-    </main>
-
-    <footer class="main-footer"><div class="footer-bottom"><span>© 2026 Oliva &amp; Pergamino.</span><span>Cultivando historias, conectando lectores.</span></div></footer>
-
-    <!-- SupaBase-->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-    <script type="module">
-      import { montarSidebar } from "../js/components/sidebar.js";
-      import { iniciarPaginaPrivada } from "../js/controllers/authGuard.js";
-
-      montarSidebar();
-      
-      await iniciarPaginaPrivada({
-        loginUrl: "login.html",
-        scripts: [
-          { src: "../js/TDAS/pila.js", type: "classic" },
-          { src: "../js/adapters/PilaHistorial.js", type: "classic" },
-          { src: "../js/services/historialLectura.js", type: "module" },
-          { src: "../js/controllers/miListaController.js", type: "module" }
-        ]
-      });
-    </script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="refresh" content="0; url=historial.html#favoritos">
+  <title>Mi biblioteca | Oliva &amp; Pergamino</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <main class="page-container">
+    <p>Estamos reuniendo tus listas en tu biblioteca personal.
+      <a href="historial.html#favoritos">Abrir mi biblioteca</a>.
+    </p>
+  </main>
+  <script>window.location.replace("historial.html#favoritos");</script>
+</body>
 </html>

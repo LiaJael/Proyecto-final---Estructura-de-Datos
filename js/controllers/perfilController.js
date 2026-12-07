@@ -211,6 +211,7 @@ async function guardarPerfil(evento) {
         }
         if (mensajeLimpieza) mensajes.push(mensajeLimpieza.trim());
         mostrarExito(mensajes.join(" "));
+        window.dispatchEvent(new CustomEvent("perfil-actualizado"));
         campoFoto.value = "";
     } catch (error) {
         const errorLimpieza = await eliminarFotografiaTemporal(nuevaRutaAvatar);

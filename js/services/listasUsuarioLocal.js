@@ -9,6 +9,9 @@ const SELECT_LIBRO = `
         title,
         author,
         cover_path,
+        resource_type,
+        resource_url,
+        resource_path,
         book_categories (categories (name, category_type))
     )
 `;
@@ -38,6 +41,9 @@ function convertirLibro(registro) {
         autor: libro.author || "Autor desconocido",
         genero: genero?.name || "Sin género",
         portada,
+        tipoRecurso: libro.resource_type || "none",
+        urlRecurso: libro.resource_url || null,
+        rutaRecurso: libro.resource_path || null,
         enlace: `detalle-libro.html?id=${encodeURIComponent(libro.id)}`
     };
 }
@@ -107,6 +113,9 @@ function normalizarLibro(libro) {
         autor: libro.autor || "Autor desconocido",
         genero: libro.genero || "Sin género",
         portada: libro.portada || "",
+        tipoRecurso: libro.tipoRecurso || "none",
+        urlRecurso: libro.urlRecurso || null,
+        rutaRecurso: libro.rutaRecurso || null,
         enlace: libro.enlace || `detalle-libro.html?id=${encodeURIComponent(libro.id)}`
     };
 }

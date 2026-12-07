@@ -16,14 +16,14 @@
 <div id="app-sidebar-root"></div>
 
 <main class="page-container">
-  <section class="page-intro"><span class="section-eyebrow">TU RECORRIDO LITERARIO</span><h1>Mi biblioteca <em>personal.</em></h1><p>Organiza tus próximas lecturas, conserva tus favoritos y vuelve a las historias que ya viviste.</p></section>
+  <section class="page-intro"><span class="section-eyebrow">TU RECORRIDO LITERARIO</span><h1>Mi biblioteca <em>personal.</em></h1><p>Reúne en un solo lugar los libros que quieres leer, tus favoritos y las historias que ya terminaste.</p></section>
   <nav class="library-tabs" aria-label="Secciones de mi biblioteca">
     <a href="#pendientes" class="active"><i class="fa-regular fa-clock"></i> Pendientes</a>
     <a href="#favoritos"><i class="fa-regular fa-heart"></i> Favoritos</a>
     <a href="#leidos"><i class="fa-solid fa-book-open"></i> Leídos</a>
   </nav>
-  <section id="pendientes" class="library-section"><div class="section-heading"><div><span class="section-eyebrow">TU PRÓXIMA AVENTURA</span><h2>En espera de ser leídos</h2><p>La cola organiza tus lecturas en el orden en que las agregaste.</p></div><span class="library-count" id="contadorPendientes">0 libros</span></div><div class="book-grid" id="listaPendientes"><div class="empty-state"><i class="fa-regular fa-bookmark"></i><h3>Tu lista está esperando historias</h3><p>Explora el catálogo y guarda libros para leer después.</p><a href="catalogo.html" class="btn-primary">Explorar catálogo</a></div></div></section>
-  <section id="favoritos" class="library-section"><div class="section-heading"><div><span class="section-eyebrow">LOS QUE DEJARON HUELLA</span><h2>Mis favoritos</h2></div></div><div class="book-grid" id="listaFavoritos"><p class="empty-message">Aquí aparecerán los libros que marques como favoritos.</p></div></section>
+  <section id="pendientes" class="library-section"><div class="section-heading"><div><span class="section-eyebrow">TU PRÓXIMA AVENTURA</span><h2>En espera de ser leídos</h2><p>Libros guardados para tu próxima lectura, en el orden en que los agregaste.</p></div><span class="library-count" id="contadorPendientes">0 libros</span></div><div class="book-grid" id="listaPendientes"><div class="empty-state"><i class="fa-regular fa-bookmark"></i><h3>Tu lista está esperando historias</h3><p>Explora el catálogo y guarda libros para leer después.</p><a href="catalogo.html" class="btn-primary">Explorar catálogo</a></div></div></section>
+  <section id="favoritos" class="library-section"><div class="section-heading"><div><span class="section-eyebrow">LOS QUE DEJARON HUELLA</span><h2>Mis favoritos</h2></div><span class="library-count" id="contadorFavoritos">0 libros</span></div><div class="book-grid" id="listaFavoritos"><p class="empty-message">Aquí aparecerán los libros que marques como favoritos.</p></div></section>
   <section id="leidos" class="library-section"><div class="section-heading"><div><span class="section-eyebrow">PÁGINAS VIVIDAS</span><h2>Mi historial de lectura</h2><p>Los libros que has terminado, ordenados por fecha.</p></div></div><div class="reading-history-list" id="listaLeidos"><div class="empty-state"><i class="fa-solid fa-book-open"></i><h3>Todavía no hay lecturas completadas</h3><p>Cuando termines un libro, podrás encontrarlo aquí.</p></div></div></section>
 </main>
 
@@ -45,7 +45,8 @@
       scripts: [
         { src: "../js/TDAS/pila.js", type: "classic" },
         { src: "../js/adapters/PilaHistorial.js", type: "classic" },
-        { src: "../js/services/historialLectura.js", type: "module" }
+        { src: "../js/services/historialLectura.js", type: "module" },
+        { src: "../js/controllers/bibliotecaPersonalController.js", type: "module" }
       ]
     });
   </script>

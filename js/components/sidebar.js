@@ -1,3 +1,5 @@
+import { supabase } from "../config/supabaseClient.js";
+
 /*OLIVA & PERGAMINO
 * Componente de navegación lateral compartido.
 * Se monta antes de iniciar el guard de autenticación,
@@ -13,10 +15,8 @@ function obtenerRutas() {
             explorar: "catalogo.html",
             biblioteca: "historial.html",
             comunidad: "comunidad.html",
-            listas: "mi-lista.html",
             perfil: "perfil.html",
             gestion: "gestion-libros.html",
-            agregar: "gestion-libros.html#formularioLibro",
             login: "login.html"
         };
     }
@@ -26,10 +26,8 @@ function obtenerRutas() {
         explorar: "pages/catalogo.html",
         biblioteca: "pages/historial.html",
         comunidad: "pages/comunidad.html",
-        listas: "pages/mi-lista.html",
         perfil: "pages/perfil.html",
         gestion: "pages/gestion-libros.html",
-        agregar: "pages/gestion-libros.html#formularioLibro",
         login: "pages/login.html"
     };
 }
@@ -41,12 +39,11 @@ function obtenerPaginaActiva() {
         "detalle-libro.html": "explorar",
         "historial.html": "biblioteca",
         "comunidad.html": "comunidad",
-        "mi-lista.html": "listas",
         "perfil.html": "perfil"
     };
 
     if (archivo === "gestion-libros.html") {
-        return window.location.hash === "#formularioLibro" ? "agregar" : "gestion";
+        return "gestion";
     }
 
     return paginas[archivo] || "";
@@ -93,11 +90,11 @@ export function montarSidebar() {
         : `
             <a href="${rutas.perfil}" class="op-sidebar-account"
                aria-label="Abrir mi perfil">
-                <span class="op-sidebar-avatar">
+                <span class="op-sidebar-avatar" id="avatarUsuario">
                     <i class="fa-regular fa-user"
                        aria-hidden="true"></i>
                 </span>
-                <span class="op-sidebar-account-text">
+                <span class="op-sidebar-account-text" id="nombreUsuarioSidebar">
                     Mi perfil
                 </span>
             </a>
@@ -198,58 +195,7 @@ export function montarSidebar() {
 
                 <div class="op-sidebar-divider"></div>
 
-                <!-- MI ESPACIO -->
-
-                <section class="op-sidebar-section">
-
-                    <button
-                        type="button"
-                        class="op-sidebar-section-toggle"
-                        data-sidebar-group-toggle
-                        aria-expanded="true"
-                        aria-controls="opSidebarSpace">
-
-                        <i class="fa-solid fa-bookmark"
-                           aria-hidden="true"></i>
-
-                        <span class="op-sidebar-section-title">
-                            Mi espacio
-                        </span>
-
-                        <i class="fa-solid fa-chevron-down op-sidebar-section-chevron"
-                           aria-hidden="true"></i>
-                    </button>
-
-                    <div class="op-sidebar-section-items"
-                         id="opSidebarSpace">
-
-                        <a href="${rutas.listas}"
-                           class="op-sidebar-link ${claseActiva("listas")}"
-                           data-sidebar-key="listas"
-                           title="Mis listas"
-                           ${atributoActivo("listas")}>
-
-                            <i class="fa-solid fa-heart"
-                               aria-hidden="true"></i>
-                            <span class="op-sidebar-label">Mis listas</span>
-                        </a>
-
-                        <a href="${rutas.perfil}"
-                           class="op-sidebar-link ${claseActiva("perfil")}"
-                           data-sidebar-key="perfil"
-                           title="Mi perfil"
-                           ${atributoActivo("perfil")}>
-
-                            <i class="fa-solid fa-user"
-                               aria-hidden="true"></i>
-                            <span class="op-sidebar-label">Mi perfil</span>
-                        </a>
-
-                    </div>
-
-                </section>
-
-                <div class="op-sidebar-divider"></div>
+                <!-- La biblioteca personal concentra favoritos, pendientes e historial. -->
 
                 <!-- ADMINISTRACIÓN -->
 
@@ -287,17 +233,6 @@ export function montarSidebar() {
                             <span class="op-sidebar-label">Gestionar libros</span>
                         </a>
 
-                        <a href="${rutas.agregar}"
-                           class="op-sidebar-link ${claseActiva("agregar")}"
-                           data-sidebar-key="agregar"
-                           title="Agregar libro"
-                           ${atributoActivo("agregar")}>
-
-                            <i class="fa-solid fa-plus-circle"
-                               aria-hidden="true"></i>
-                            <span class="op-sidebar-label">Agregar libro</span>
-                        </a>
-
                     </div>
 
                 </section>
@@ -329,6 +264,56 @@ export function montarSidebar() {
 
     root.dataset.montado = "true";
     document.body.classList.add("has-op-sidebar");
+
+    async function cargarIdentidadSidebar() {
+        const avatar = root.querySelector("#avatarUsuario");
+        const etiqueta = root.querySelector("#bienvenidaUsuario, #nombreUsuarioSidebar");
+        if (!avatar) return;
+
+        try {
+            const { data: sesion, error: errorSesion } = await supabase.auth.getUser();
+            if (errorSesion) throw errorSesion;
+            if (!sesion.user) return;
+
+            const { data: perfil, error: errorPerfil } = await supabase
+                .from("profiles")
+                .select("display_name, avatar_path")
+                .eq("id", sesion.user.id)
+                .maybeSingle();
+            if (errorPerfil) throw errorPerfil;
+
+            const metadata = sesion.user.user_metadata || {};
+            const nombre = perfil?.display_name || metadata.display_name ||
+                sesion.user.email?.split("@")[0] || "Mi perfil";
+            if (etiqueta) {
+                etiqueta.textContent = etiqueta.id === "bienvenidaUsuario"
+                    ? `Hola, ${nombre}`
+                    : nombre;
+            }
+
+            const ruta = perfil?.avatar_path || metadata.avatar_url || "";
+            if (!ruta) return;
+            const url = /^(https?:\/\/|blob:)/i.test(ruta)
+                ? ruta
+                : supabase.storage.from("avatars").getPublicUrl(ruta).data.publicUrl;
+            const imagen = document.createElement("img");
+            imagen.src = url;
+            imagen.alt = `Fotografía de ${nombre}`;
+            imagen.addEventListener("error", () => {
+                avatar.replaceChildren();
+                const icono = document.createElement("i");
+                icono.className = "fa-regular fa-user";
+                icono.setAttribute("aria-hidden", "true");
+                avatar.appendChild(icono);
+            }, { once: true });
+            avatar.replaceChildren(imagen);
+        } catch (error) {
+            console.warn("No se pudo cargar la identidad del lector en la barra lateral:", error);
+        }
+    }
+
+    cargarIdentidadSidebar();
+    window.addEventListener("perfil-actualizado", cargarIdentidadSidebar);
 
     const sidebar = root.querySelector("#opSidebar");
     const collapseToggle = root.querySelector("#opSidebarCollapseToggle");

@@ -85,6 +85,10 @@ if (contenedor) {
     }
 
     function renderizarLibro(libro, urlRecurso) {
+        // La ficha comienza oculta en el HTML para evitar mostrar datos incompletos.
+        // Al terminar de cargar un registro válido, debe hacerse visible.
+        mensaje.hidden = true;
+        contenedor.hidden = false;
         window.libroDetalleActual = libro;
         titulo.textContent = libro.titulo;
         autor.textContent = `Por ${libro.autor || "Autor desconocido"}`;
@@ -92,6 +96,9 @@ if (contenedor) {
         sinopsis.textContent = libro.descripcion || "Este libro todavía no tiene una descripción.";
         anio.textContent = libro.anio || "No disponible";
         editorial.textContent = libro.editorial || "No disponible";
+
+        // No mostrar una acción inerte mientras la migración FIFO no esté activa.
+        accionesDetalle.hidden = !COMPLETAR_LECTURA_HABILITADO;
 
         const urlPortada = obtenerUrlPortada(libro.portada);
         if (urlPortada) {
@@ -106,6 +113,10 @@ if (contenedor) {
 
         if (urlRecurso) {
             recurso.href = urlRecurso;
+            recurso.innerHTML = libro.tipoRecurso === "pdf"
+                ? '<i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Leer PDF'
+                : '<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Abrir enlace de lectura';
+            recurso.className = "btn-primary recurso-lectura";
             recurso.hidden = false;
         } else {
             recurso.hidden = true;
