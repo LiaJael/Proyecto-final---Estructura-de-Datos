@@ -25,49 +25,8 @@
 
 <body hidden>
 
-    <!-- ================= HEADER ================= -->
-
-    <header class="main-header">
-
-        <div class="header-container">
-
-            <a href="index.html" class="brand">
-
-                <div class="brand-icon">
-                    <i class="fa-solid fa-book-open"></i>
-                </div>
-
-                <span>Oliva <strong>&</strong> Pergamino</span>
-
-            </a>
-
-            <nav class="main-nav">
-
-                <a href="index.html" class="active">Inicio</a>
-
-                <a href="pages/catalogo.html">Explorar libros</a>
-
-                <a href="pages/comunidad.html">Comunidad</a>
-
-            </nav>
-
-            <div class="header-actions">
-                <div class="brand" aria-label="Sesión actual">
-                    <span class="brand-icon" id="avatarUsuario" aria-label="Avatar del lector">
-                        <i class="fa-regular fa-user" aria-hidden="true"></i>
-                    </span>
-                    <span id="bienvenidaUsuario">Hola, lector</span>
-                </div>
-                <a href="pages/login.html" class="btn-primary" data-cerrar-sesion>
-                    Cerrar sesión
-                </a>
-
-            </div>
-
-        </div>
-
-    </header>
-
+   <!-- Navegación lateral compartida -->
+    <div id="app-sidebar-root"></div>
 
     <!-- ================= HERO ================= -->
 
@@ -502,12 +461,16 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script type="module">
+        import { montarSidebar } from "./js/components/sidebar.js";
         import { iniciarPaginaPrivada } from "./js/controllers/authGuard.js";
+
+        montarSidebar();
 
         await iniciarPaginaPrivada({
             loginUrl: "pages/login.html",
             scripts: [{ src: "./js/main.js", type: "module" }]
         });
+
     </script>
 
 </body>
