@@ -21,10 +21,25 @@
   <section class="book-detail-layout" data-detalle-libro hidden>
     <div class="book-detail-cover"><img id="portadaLibroDetalle" src="" alt="Portada del libro" hidden><div id="sinPortadaLibro" class="empty-state" hidden><i class="fa-solid fa-book-open"></i><p>Sin portada disponible</p></div></div>
     <div class="book-detail-content">
-      <span class="section-eyebrow" id="generoLibroDetalle">CARGANDO LIBRO</span>
+      <span class="section-eyebrow">DETALLES DE LA PUBLICACIÓN</span>
       <h1 id="tituloLibroDetalle">Cargando...</h1>
       <p class="book-author" id="autorLibroDetalle"></p>
       <div class="book-rating"><span id="promedioEstrellas" aria-label="Calificación promedio">☆☆☆☆☆</span><strong id="promedioCalificacion">0.0</strong><small id="contadorResenas">0 reseñas</small></div>
+      <div class="book-classifications" aria-label="Clasificación del libro">
+        <section class="book-classification-group">
+          <span class="book-classification-label">Categoría principal</span>
+          <div id="categoriaPrincipalLibroDetalle" class="book-classification-values"></div>
+        </section>
+        <section class="book-classification-group">
+          <span class="book-classification-label">Géneros literarios</span>
+          <div id="generosLibroDetalle" class="book-classification-values"></div>
+        </section>
+        <section class="book-classification-group">
+          <span class="book-classification-label">Temas y etiquetas</span>
+          <div id="temasLibroDetalle" class="book-classification-values"></div>
+        </section>
+      </div>
+      <h2 class="book-synopsis-heading">Sinopsis</h2>
       <p class="book-synopsis" id="sinopsisLibroDetalle">Cargando descripción...</p>
       <div class="book-metadata"><div><small>PUBLICACIÓN</small><strong id="anioLibroDetalle">—</strong></div><div><small>EDITORIAL</small><strong id="editorialLibroDetalle">—</strong></div></div>
       <div class="detail-actions"><button class="btn-primary" id="marcarLeido" type="button" disabled><i class="fa-solid fa-book-open"></i> Marcar como leído</button></div>

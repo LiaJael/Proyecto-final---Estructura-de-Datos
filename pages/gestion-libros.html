@@ -108,16 +108,46 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="generosLibro">Géneros</label
-                        ><select id="generosLibro" multiple required size="5" aria-describedby="ayudaGenerosLibro">
-                        </select>
-                        <small id="ayudaGenerosLibro">Selecciona uno o varios géneros. Usa Ctrl o Cmd para seleccionar varias opciones.</small>
+                        <label for="buscarGenerosLibro">Géneros literarios</label>
+                        <div class="classification-picker">
+                            <input
+                                type="search"
+                                id="buscarGenerosLibro"
+                                placeholder="Buscar un género..."
+                                autocomplete="off"
+                                aria-label="Buscar géneros literarios"
+                            />
+                            <div
+                                id="opcionesGenerosLibro"
+                                class="classification-options"
+                                role="group"
+                                aria-label="Seleccionar varios géneros literarios"
+                            ></div>
+                            <div id="generosSeleccionadosLibro" class="classification-selected" aria-live="polite"></div>
+                        </div>
+                        <small id="ayudaGenerosLibro">Marca todos los géneros que describan el libro. Puedes seleccionar varios sin usar teclas especiales.</small>
                     </div>
                     <div class="form-group">
-                        <label for="temasLibro">Temas o etiquetas</label
-                        ><select id="temasLibro" multiple required size="5" aria-describedby="ayudaTemasLibro">
-                        </select>
-                        <small id="ayudaTemasLibro">Selecciona uno o varios temas. Usa Ctrl o Cmd para seleccionar varias opciones.</small>
+                        <label for="entradaTemaLibro">Temas y etiquetas</label>
+                        <div class="topic-picker">
+                            <input
+                                type="text"
+                                id="entradaTemaLibro"
+                                maxlength="50"
+                                placeholder="Escribe para buscar o crear una etiqueta..."
+                                autocomplete="off"
+                                aria-describedby="ayudaTemasLibro"
+                            />
+                            <div
+                                id="sugerenciasTemasLibro"
+                                class="classification-suggestions"
+                                role="listbox"
+                                aria-label="Sugerencias de temas y etiquetas"
+                                hidden
+                            ></div>
+                            <div id="temasSeleccionadosLibro" class="classification-selected" aria-live="polite"></div>
+                        </div>
+                        <small id="ayudaTemasLibro">Selecciona etiquetas existentes o escribe una nueva y presiona Enter. Agrega entre 3 y 8 etiquetas por libro.</small>
                     </div>
                     <div class="form-group">
                         <label for="sinopsisLibro">Sinopsis</label

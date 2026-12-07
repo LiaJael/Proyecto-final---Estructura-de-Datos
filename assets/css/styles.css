@@ -579,7 +579,14 @@ em { color: var(--oliva-2); }
 }
 .management-stats strong { display: block; color: var(--oliva); font-family: "Playfair Display",serif; font-size: 1.8rem; }
 .management-stats span { color: #777568; font-size: .76rem; }
-.management-layout { display: grid; grid-template-columns: minmax(280px,.85fr) minmax(0,1.5fr); align-items: start; gap: 22px; }
+
+.management-layout {
+  display: grid;
+  grid-template-columns: minmax(390px, 1.1fr) minmax(0, 1.35fr);
+  align-items: start;
+  gap: 26px;
+}
+
 .content-card h2 { margin-bottom: 20px; font-size: 1.55rem; }
 .management-list { min-width: 0; }
 .table-responsive { overflow-x: auto; }
@@ -1781,3 +1788,380 @@ body.op-sidebar-collapsed .op-sidebar-account {
 }
 .reading-history-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
 .recurso-lectura { margin-top: 12px; text-decoration: none; }
+
+/* ======================================================================
+   16. Clasificación accesible: géneros seleccionables y etiquetas dinámicas
+   ====================================================================== */
+.classification-picker,
+.topic-picker {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.classification-picker > input,
+.topic-picker > input {
+  width: 100%;
+  min-height: 45px;
+  padding: 10px 13px;
+  border: 1px solid #DED8CB;
+  border-radius: 10px;
+  background: #FFFDFA;
+  color: var(--tinta);
+  font-size: .82rem;
+}
+
+.classification-picker > input:focus,
+.topic-picker > input:focus {
+  border-color: var(--oliva-2);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(79, 99, 50, .11);
+}
+
+.classification-options {
+  display: grid;
+  max-height: 220px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  overflow: auto;
+  padding: 9px;
+  border: 1px solid var(--borde);
+  border-radius: 11px;
+  background: rgba(255, 253, 250, .88);
+}
+
+.classification-option {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--tinta-suave);
+  font-size: .76rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background .12s ease, border-color .12s ease;
+}
+
+.classification-option:hover {
+  border-color: rgba(56, 75, 29, .14);
+  background: var(--beige-claro);
+}
+
+.classification-option input {
+  width: 16px !important;
+  min-width: 16px;
+  height: 16px;
+  min-height: 16px !important;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--oliva);
+}
+
+.classification-option span { overflow-wrap: anywhere; }
+
+.classification-selected {
+  display: flex;
+  min-height: 30px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.classification-chip {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px 5px 11px;
+  border: 1px solid rgba(56, 75, 29, .16);
+  border-radius: 999px;
+  background: var(--oliva-soft);
+  color: var(--oliva);
+  font-size: .72rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.classification-chip > span:first-child { overflow-wrap: anywhere; }
+.classification-chip-genre { background: #EDF0E5; }
+.classification-chip-topic { background: #F6EDDD; border-color: rgba(118, 89, 55, .2); color: var(--nogal); }
+.classification-chip-new { border-style: dashed; background: #FFF8F0; }
+
+.classification-chip-remove {
+  display: inline-grid;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(31, 27, 18, .08);
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.classification-chip-remove:hover { background: rgba(31, 27, 18, .15); }
+.classification-counter,
+.classification-empty-hint {
+  color: #858273;
+  font-size: .7rem;
+}
+.classification-counter { margin-left: auto; font-family: "Source Code Pro", monospace; }
+
+.classification-suggestions {
+  position: absolute;
+  z-index: 30;
+  top: 49px;
+  right: 0;
+  left: 0;
+  display: grid;
+  max-height: 235px;
+  gap: 2px;
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--borde);
+  border-radius: 11px;
+  background: #FFFDFA;
+  box-shadow: 0 12px 28px rgba(31, 27, 18, .12);
+}
+
+.classification-suggestion {
+  width: 100%;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--tinta-suave);
+  font-size: .78rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.classification-suggestion:hover,
+.classification-suggestion:focus-visible {
+  background: var(--beige-claro);
+  color: var(--oliva);
+}
+
+.classification-suggestion-create {
+  border-top: 1px solid var(--borde);
+  border-radius: 0 0 7px 7px;
+  color: var(--oliva);
+  font-weight: 700;
+}
+
+/* Clasificaciones que se muestran en la ficha pública del libro. */
+.book-classifications {
+  display: grid;
+  gap: 15px;
+  margin: 20px 0 24px;
+}
+
+.book-classification-group {
+  display: grid;
+  gap: 7px;
+}
+
+.book-classification-label {
+  color: #858273;
+  font-family: "Source Code Pro", monospace;
+  font-size: .65rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.book-classification-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.book-classification-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border: 1px solid rgba(56, 75, 29, .16);
+  border-radius: 999px;
+  background: var(--oliva-soft);
+  color: var(--oliva);
+  font-size: .74rem;
+  font-weight: 600;
+}
+
+.book-classification-tag.is-topic {
+  border-color: rgba(118, 89, 55, .2);
+  background: var(--beige-claro);
+  color: var(--nogal);
+}
+
+.book-classification-tag.is-empty {
+  border-style: dashed;
+  background: transparent;
+  color: #858273;
+  font-weight: 400;
+}
+
+@media (max-width: 600px) {
+  .classification-options { grid-template-columns: minmax(0, 1fr); }
+}
+.book-synopsis-heading {
+  margin-top: 24px;
+  color: var(--tinta);
+  font-size: 1.45rem;
+}
+
+/* =====================================================
+   MEJORA VISUAL - FORMULARIO DE GESTIÓN DE LIBROS
+   OLIVA & PERGAMINO
+   ===================================================== */
+
+/* Dar mayor espacio a los selectores */
+#formularioLibro .classification-picker,
+#formularioLibro .topic-picker {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Distribución de géneros y etiquetas */
+#formularioLibro .classification-selected {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: flex-start;
+    align-content: flex-start;
+    gap: 9px;
+}
+
+/* Cada etiqueta conserva su propio espacio */
+#formularioLibro .classification-chip {
+    display: inline-flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+}
+
+/* Evitar que los nombres largos se encimen */
+#formularioLibro .classification-chip > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Los selectores aprovechan todo el ancho */
+#formularioLibro .classification-options,
+#formularioLibro .classification-picker > input,
+#formularioLibro .topic-picker > input {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Mantener una columna en pantallas pequeñas */
+@media (max-width: 1000px) {
+    .management-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* =====================================================
+   AJUSTE FINAL — SELECTOR DE GÉNEROS LITERARIOS
+   OLIVA & PERGAMINO
+   ===================================================== */
+
+#formularioLibro .classification-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(54px, auto);
+    align-content: start;
+    align-items: stretch;
+    gap: 10px;
+
+    width: 100%;
+    max-height: 290px;
+    padding: 10px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: #FFFDFA;
+}
+
+#formularioLibro .classification-option {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 54px;
+    height: auto;
+    align-self: stretch;
+    align-items: center;
+
+    box-sizing: border-box;
+    margin: 0;
+    padding: 10px 11px;
+
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--beige-claro);
+
+    line-height: 1.5;
+    white-space: normal;
+}
+
+#formularioLibro .classification-option:hover {
+    border-color: var(--oliva-2);
+    background: var(--oliva-soft);
+}
+
+#formularioLibro .classification-option input {
+    flex: 0 0 17px;
+    width: 17px !important;
+    min-width: 17px;
+    height: 17px;
+    min-height: 17px !important;
+    margin: 0;
+}
+
+#formularioLibro .classification-option span {
+    display: block;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+}
+
+#formularioLibro .classification-selected {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    align-content: flex-start;
+    gap: 9px;
+}
+
+@media (max-width: 1000px) {
+    .management-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    #formularioLibro .classification-options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

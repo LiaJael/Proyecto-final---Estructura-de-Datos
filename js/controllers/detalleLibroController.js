@@ -18,7 +18,9 @@ if (contenedor) {
     const parametros = new URLSearchParams(window.location.search);
     const libroId = parametros.get("id");
     const portada = document.getElementById("portadaLibroDetalle");
-    const genero = document.getElementById("generoLibroDetalle");
+    const categoriaPrincipal = document.getElementById("categoriaPrincipalLibroDetalle");
+    const generos = document.getElementById("generosLibroDetalle");
+    const temas = document.getElementById("temasLibroDetalle");
     const titulo = document.getElementById("tituloLibroDetalle");
     const autor = document.getElementById("autorLibroDetalle");
     const sinopsis = document.getElementById("sinopsisLibroDetalle");
@@ -84,6 +86,28 @@ if (contenedor) {
         return data.signedUrl;
     }
 
+    function renderizarEtiquetas(contenedorEtiquetas, elementos, clase, textoVacio) {
+        contenedorEtiquetas.replaceChildren();
+        const nombres = (elementos || []).map((elemento) =>
+            typeof elemento === "string" ? elemento : elemento?.name
+        ).filter(Boolean);
+
+        if (!nombres.length) {
+            const vacio = document.createElement("span");
+            vacio.className = "book-classification-tag is-empty";
+            vacio.textContent = textoVacio;
+            contenedorEtiquetas.appendChild(vacio);
+            return;
+        }
+
+        nombres.forEach((nombre) => {
+            const etiqueta = document.createElement("span");
+            etiqueta.className = `book-classification-tag ${clase}`.trim();
+            etiqueta.textContent = nombre;
+            contenedorEtiquetas.appendChild(etiqueta);
+        });
+    }
+
     function renderizarLibro(libro, urlRecurso) {
         // La ficha comienza oculta en el HTML para evitar mostrar datos incompletos.
         // Al terminar de cargar un registro válido, debe hacerse visible.
@@ -92,7 +116,9 @@ if (contenedor) {
         window.libroDetalleActual = libro;
         titulo.textContent = libro.titulo;
         autor.textContent = `Por ${libro.autor || "Autor desconocido"}`;
-        genero.textContent = (libro.nombreGenero || "Sin género").toLocaleUpperCase("es");
+        renderizarEtiquetas(categoriaPrincipal, libro.categoriaPrincipal ? [libro.categoriaPrincipal] : [], "", "Sin categoría principal");
+        renderizarEtiquetas(generos, libro.generos || [], "", "Sin géneros registrados");
+        renderizarEtiquetas(temas, libro.temas || [], "is-topic", "Sin temas registrados");
         sinopsis.textContent = libro.descripcion || "Este libro todavía no tiene una descripción.";
         anio.textContent = libro.anio || "No disponible";
         editorial.textContent = libro.editorial || "No disponible";
@@ -347,9 +373,18 @@ if (contenedor) {
             }
 
             const relaciones = data.book_categories ?? [];
-            const categoriaGenero = relaciones
+            const clasificaciones = relaciones
                 .map((relacion) => relacion.categories)
-                .find((categoria) => categoria?.category_type === "genre");
+                .filter(Boolean);
+            const categoriaPrincipalLibro = clasificaciones.find(
+                (clasificacion) => clasificacion.category_type === "category"
+            ) ?? null;
+            const generosLibro = clasificaciones.filter(
+                (clasificacion) => clasificacion.category_type === "genre"
+            );
+            const temasLibro = clasificaciones.filter(
+                (clasificacion) => clasificacion.category_type === "topic"
+            );
             const libro = {
                 id: data.id,
                 titulo: data.title,
@@ -361,7 +396,10 @@ if (contenedor) {
                 tipoRecurso: data.resource_type,
                 urlRecurso: data.resource_url,
                 rutaRecurso: data.resource_path,
-                nombreGenero: categoriaGenero?.name || "Sin género"
+                categoriaPrincipal: categoriaPrincipalLibro,
+                generos: generosLibro,
+                temas: temasLibro,
+                nombreGenero: generosLibro[0]?.name || "Sin género"
             };
             urlRecursoActual = await obtenerUrlRecurso(data);
             renderizarLibro(libro, urlRecursoActual);

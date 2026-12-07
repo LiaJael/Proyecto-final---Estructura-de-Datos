@@ -26,19 +26,28 @@ function normalizarIds(ids) {
         .filter(Boolean))];
 }
 
+const MIN_ETIQUETAS_LIBRO = 3;
+const MAX_ETIQUETAS_LIBRO = 8;
+
+function normalizarNombreTema(valor) {
+    return String(valor ?? "").trim().replace(/\s+/g, " ");
+}
+
+function claveNombreTema(valor) {
+    return normalizarNombreTema(valor).toLocaleLowerCase("es");
+}
+
 function obtenerClasificacionesSeleccionadas(datos) {
     return {
         categoriaPrincipalId: String(datos.categoriaPrincipalId || "").trim(),
-        generoIds: normalizarIds(datos.generoIds),
-        temaIds: normalizarIds(datos.temaIds)
+        generoIds: normalizarIds(datos.generoIds)
     };
 }
 
-function validarClasificaciones(datos, clasificaciones) {
+function validarClasificacionesBase(datos, clasificaciones) {
     const seleccionadas = obtenerClasificacionesSeleccionadas(datos);
-    if (!seleccionadas.categoriaPrincipalId) throw new Error("Selecciona una categoria principal.");
-    if (!seleccionadas.generoIds.length) throw new Error("Selecciona al menos un genero.");
-    if (!seleccionadas.temaIds.length) throw new Error("Selecciona al menos un tema o etiqueta.");
+    if (!seleccionadas.categoriaPrincipalId) throw new Error("Selecciona una categoría principal.");
+    if (!seleccionadas.generoIds.length) throw new Error("Selecciona al menos un género literario.");
 
     const porId = new Map(clasificaciones.map((clasificacion) => [
         String(clasificacion.id), clasificacion
@@ -46,19 +55,114 @@ function validarClasificaciones(datos, clasificaciones) {
     const validarTipo = (id, tipo, etiqueta) => {
         const clasificacion = porId.get(id);
         if (!clasificacion || clasificacion.category_type !== tipo) {
-            throw new Error(`La seleccion de ${etiqueta} no corresponde al tipo de clasificacion permitido.`);
+            throw new Error(`La selección de ${etiqueta} no corresponde al tipo de clasificación permitido.`);
         }
     };
 
-    validarTipo(seleccionadas.categoriaPrincipalId, "category", "categoria principal");
-    seleccionadas.generoIds.forEach((id) => validarTipo(id, "genre", "genero"));
-    seleccionadas.temaIds.forEach((id) => validarTipo(id, "topic", "tema"));
+    validarTipo(seleccionadas.categoriaPrincipalId, "category", "categoría principal");
+    seleccionadas.generoIds.forEach((id) => validarTipo(id, "genre", "género"));
 
-    const ids = [seleccionadas.categoriaPrincipalId, ...seleccionadas.generoIds, ...seleccionadas.temaIds];
-    if (new Set(ids).size !== ids.length) {
-        throw new Error("Una clasificacion no puede pertenecer a mas de un grupo.");
+    if (new Set([seleccionadas.categoriaPrincipalId, ...seleccionadas.generoIds]).size !==
+        1 + seleccionadas.generoIds.length) {
+        throw new Error("Una clasificación no puede pertenecer a más de un grupo.");
     }
     return seleccionadas;
+}
+
+/**
+ * Resuelve etiquetas existentes o crea las nuevas como topics.
+ * La política RLS permite INSERT únicamente con category_type='topic'.
+ */
+async function resolverTemasSeleccionados(temasSeleccionados, clasificaciones) {
+    const temasEntrada = Array.isArray(temasSeleccionados) ? temasSeleccionados : [];
+    if (temasEntrada.length < MIN_ETIQUETAS_LIBRO) {
+        throw new Error(`Agrega al menos ${MIN_ETIQUETAS_LIBRO} etiquetas temáticas al libro.`);
+    }
+    if (temasEntrada.length > MAX_ETIQUETAS_LIBRO) {
+        throw new Error(`Puedes asociar como máximo ${MAX_ETIQUETAS_LIBRO} etiquetas por libro.`);
+    }
+
+    const temasExistentes = clasificaciones.filter((item) => item.category_type === "topic");
+    const porId = new Map(temasExistentes.map((item) => [String(item.id), item]));
+    const porNombre = new Map(temasExistentes.map((item) => [claveNombreTema(item.name), item]));
+    const resultado = [];
+    const nombresUsados = new Set();
+
+    for (const elemento of temasEntrada) {
+        const id = typeof elemento === "string" ? elemento.trim() : String(elemento?.id || "").trim();
+        const nombreEntrada = typeof elemento === "object" && elemento !== null
+            ? normalizarNombreTema(elemento.name)
+            : "";
+        let tema = id ? porId.get(id) : null;
+
+        if (id && !tema) {
+            throw new Error("Una de las etiquetas seleccionadas ya no está disponible. Actualiza la página e inténtalo de nuevo.");
+        }
+
+        if (!tema && nombreEntrada) {
+            if (nombreEntrada.length < 2 || nombreEntrada.length > 50) {
+                throw new Error("Cada etiqueta debe tener entre 2 y 50 caracteres.");
+            }
+            if (/[\u0000-\u001F\u007F]/.test(nombreEntrada)) {
+                throw new Error("Las etiquetas no pueden contener caracteres de control.");
+            }
+
+            const clave = claveNombreTema(nombreEntrada);
+            tema = porNombre.get(clave);
+
+            if (!tema) {
+                const { data, error } = await supabase
+                    .from("categories")
+                    .insert({ name: nombreEntrada, category_type: "topic" })
+                    .select("id, name, category_type")
+                    .single();
+
+                if (error && error.code !== "23505") throw error;
+
+                if (data) {
+                    tema = data;
+                } else {
+                    // Otra persona pudo crear la misma etiqueta al mismo tiempo.
+                    const actualizadas = await obtenerClasificaciones();
+                    tema = actualizadas.find((item) =>
+                        item.category_type === "topic" && claveNombreTema(item.name) === clave
+                    );
+                    if (!tema) throw error || new Error("No se pudo recuperar la etiqueta recién creada.");
+                }
+
+                porId.set(String(tema.id), tema);
+                porNombre.set(clave, tema);
+            }
+        }
+
+        if (!tema) throw new Error("Hay una etiqueta vacía o inválida.");
+        const clave = claveNombreTema(tema.name);
+        if (nombresUsados.has(clave)) {
+            throw new Error(`La etiqueta «${tema.name}» está repetida. Elimina el duplicado.`);
+        }
+        nombresUsados.add(clave);
+        resultado.push(String(tema.id));
+    }
+
+    if (resultado.length < MIN_ETIQUETAS_LIBRO) {
+        throw new Error(`Agrega al menos ${MIN_ETIQUETAS_LIBRO} etiquetas temáticas al libro.`);
+    }
+    if (resultado.length > MAX_ETIQUETAS_LIBRO) {
+        throw new Error(`Puedes asociar como máximo ${MAX_ETIQUETAS_LIBRO} etiquetas por libro.`);
+    }
+    return resultado;
+}
+
+async function validarYResolverClasificaciones(datos, clasificaciones) {
+    const base = validarClasificacionesBase(datos, clasificaciones);
+    const temasSeleccionados = datos.temasSeleccionados ??
+        normalizarIds(datos.temaIds).map((id) => ({ id }));
+    const temaIds = await resolverTemasSeleccionados(temasSeleccionados, clasificaciones);
+    const ids = [base.categoriaPrincipalId, ...base.generoIds, ...temaIds];
+    if (new Set(ids).size !== ids.length) {
+        throw new Error("Una clasificación no puede pertenecer a más de un grupo.");
+    }
+    return { ...base, temaIds };
 }
 
 function relacionesDeClasificaciones(bookId, seleccionadas) {
@@ -273,8 +377,9 @@ export async function obtenerLibros() {
 /** Registra un libro y todas sus clasificaciones. */
 export async function crearLibro(datos) {
     validarDatosLibro(datos);
-    const seleccionadas = validarClasificaciones(datos, await obtenerClasificaciones());
     const usuario = await obtenerUsuarioAutenticado();
+    const clasificaciones = await obtenerClasificaciones();
+    const seleccionadas = await validarYResolverClasificaciones(datos, clasificaciones);
     const recursos = await subirRecursos(datos, usuario.id);
     const nuevoLibro = {
         ...prepararDatosLibro(datos, recursos),
@@ -315,7 +420,6 @@ export async function crearLibro(datos) {
 /** Actualiza los campos permitidos de un libro propio y sincroniza sus clasificaciones. */
 export async function actualizarLibro(id, datos) {
     validarDatosLibro(datos);
-    const seleccionadas = validarClasificaciones(datos, await obtenerClasificaciones());
     const usuario = await obtenerUsuarioAutenticado();
     const { data: existente, error: errorExistente } = await supabase
         .from("books")
@@ -325,6 +429,8 @@ export async function actualizarLibro(id, datos) {
     if (errorExistente) throw errorExistente;
     if (!existente) throw new Error("No se encontró el libro o no tienes permiso para editarlo.");
 
+    const clasificaciones = await obtenerClasificaciones();
+    const seleccionadas = await validarYResolverClasificaciones(datos, clasificaciones);
     const recursos = await subirRecursos(datos, usuario.id);
     const nuevosDatos = prepararDatosLibro(datos, recursos, existente);
     const { data: relacionesActuales, error: errorRelaciones } = await supabase
