@@ -1355,3 +1355,376 @@ body.op-sidebar-collapsed .op-sidebar-account {
         transition: none !important;
     }
 }
+
+
+/* ==========================================================================
+   15. Pulido visual editorial — Oliva & Pergamino
+   Reglas específicas añadidas sin alterar la lógica ni los componentes base.
+   ========================================================================== */
+
+/* A. Pestañas de Mis listas */
+.listas-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 27px;
+  padding: 7px;
+  border: 1px solid var(--borde);
+  border-radius: 15px;
+  background: var(--beige-claro);
+}
+
+.listas-tabs .lista-tab {
+  display: inline-flex;
+  min-height: 45px;
+  flex: 1 1 190px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tinta-suave);
+  font-size: .84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.listas-tabs .lista-tab > i {
+  color: var(--nogal);
+  font-size: .95rem;
+  transition: color .18s ease, transform .18s ease;
+}
+
+.listas-tabs .lista-tab:hover {
+  border-color: rgba(56, 75, 29, .16);
+  background: rgba(255, 248, 240, .75);
+  color: var(--oliva);
+}
+
+.listas-tabs .lista-tab:hover > i { transform: translateY(-1px); }
+
+.listas-tabs .lista-tab.activo,
+.listas-tabs .lista-tab[aria-pressed="true"] {
+  border-color: var(--oliva);
+  background: var(--oliva);
+  color: var(--pergamino);
+  box-shadow: 0 4px 12px rgba(56, 75, 29, .12);
+}
+
+.listas-tabs .lista-tab.activo > i,
+.listas-tabs .lista-tab[aria-pressed="true"] > i { color: var(--pergamino); }
+
+/* B. Formulario de reseñas */
+.reviews-section .review-form {
+  display: grid;
+  gap: 11px;
+  margin: 25px 0 32px;
+  padding: clamp(20px, 3vw, 30px);
+  border-color: rgba(118, 89, 55, .2);
+  background: var(--beige-claro);
+}
+
+#reviewForm > label,
+#reviewForm .review-form-bottom > label {
+  color: var(--tinta);
+  font-size: .79rem;
+  font-weight: 700;
+  letter-spacing: .015em;
+}
+
+#reviewForm #comentario {
+  display: block;
+  width: 100%;
+  min-height: 175px;
+  padding: 15px 17px;
+  border: 1px solid #D9CEBC;
+  border-radius: 12px;
+  background: #FFFDFA;
+  color: var(--tinta);
+  font-family: "Raleway", sans-serif;
+  font-size: .9rem;
+  line-height: 1.75;
+  resize: vertical;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+#reviewForm #comentario::placeholder { color: #918A7B; }
+#reviewForm #comentario:focus,
+#reviewForm #calificacion:focus {
+  border-color: var(--oliva-2);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(79, 99, 50, .13);
+}
+
+#reviewForm .review-form-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px 14px;
+  padding-top: 5px;
+}
+
+#reviewForm #calificacion {
+  width: auto;
+  min-width: 170px;
+  min-height: 43px;
+  padding: 9px 38px 9px 13px;
+  border: 1px solid #D9CEBC;
+  border-radius: 10px;
+  background-color: #FFFDFA;
+  color: var(--tinta);
+  font-size: .82rem;
+  cursor: pointer;
+}
+
+#reviewForm .btn-primary { margin-left: auto; }
+
+/* C. Selector de comunidad */
+.community-tools #filtroLectores {
+  width: min(100%, 255px);
+  min-width: 205px;
+  min-height: 47px;
+  padding: 10px 40px 10px 14px;
+  border: 1px solid #DED8CB;
+  border-radius: 11px;
+  appearance: none;
+  background-color: #FFFDFA;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23384B1D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  color: var(--tinta);
+  font-size: .82rem;
+  cursor: pointer;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.community-tools #filtroLectores:focus {
+  border-color: var(--oliva-2);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(79, 99, 50, .12);
+}
+.community-tools #filtroLectores:disabled {
+  background-color: var(--beige);
+  color: #898474;
+  cursor: not-allowed;
+  opacity: .75;
+}
+
+/* D. Checkbox y campos de archivo en gestión */
+.management-layout .form-group input[type="checkbox"] {
+  width: 17px;
+  min-width: 17px;
+  height: 17px;
+  min-height: 17px;
+  margin: 0 2px 0 0;
+  padding: 0;
+  border: 1px solid #A9A18F;
+  border-radius: 4px;
+  accent-color: var(--oliva);
+  background: #FFFDFA;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.management-layout .form-group label:has(input[type="checkbox"]) {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 9px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid rgba(118, 89, 55, .16);
+  border-radius: 9px;
+  background: rgba(246, 237, 221, .55);
+  color: var(--tinta-suave);
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.management-layout .form-group input[type="file"] {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 9px;
+  border: 1px dashed #C9BDA9;
+  border-radius: 11px;
+  background: var(--beige-claro);
+  color: var(--tinta-suave);
+  font-size: .76rem;
+  cursor: pointer;
+}
+
+.management-layout .form-group input[type="file"]::file-selector-button {
+  min-height: 35px;
+  margin: 0 12px 0 0;
+  padding: 7px 13px;
+  border: 1px solid rgba(56, 75, 29, .2);
+  border-radius: 8px;
+  background: var(--oliva-soft);
+  color: var(--oliva);
+  font-family: "Raleway", sans-serif;
+  font-size: .75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+
+.management-layout .form-group input[type="file"]::file-selector-button:hover {
+  border-color: var(--oliva-2);
+  background: #DDE5CF;
+}
+
+.management-layout .form-group input[type="checkbox"]:focus-visible,
+.management-layout .form-group input[type="file"]:focus-visible {
+  outline: 3px solid rgba(79, 99, 50, .28);
+  outline-offset: 3px;
+}
+
+.management-layout .form-group:has(input[type="checkbox"]) { gap: 7px; }
+
+/* E. Campos de clasificación (los añadirá la integración funcional) */
+.management-classification-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0 22px;
+  padding: 19px;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: rgba(252, 243, 227, .62);
+}
+
+.management-classification-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.management-classification-field > label {
+  color: var(--tinta);
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.management-classification-field select,
+.management-classification-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+  padding: 10px 13px;
+  border: 1px solid #DED8CB;
+  border-radius: 10px;
+  background: #FFFDFA;
+  color: var(--tinta);
+  font-size: .82rem;
+}
+
+.management-classification-field select:focus,
+.management-classification-field input:focus {
+  border-color: var(--oliva-2);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(79, 99, 50, .11);
+}
+
+/* F. Estados vacíos */
+.empty-state,
+.empty-message {
+  display: flex;
+  min-height: 230px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: clamp(28px, 5vw, 48px) 24px;
+  border: 1px dashed #D5C9B6;
+  border-radius: 17px;
+  background: rgba(252, 243, 227, .72);
+  text-align: center;
+}
+
+.empty-state > i,
+.empty-message > i {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  margin: 0 0 7px;
+  border: 1px solid rgba(56, 75, 29, .13);
+  border-radius: 50%;
+  background: var(--oliva-soft);
+  color: var(--oliva);
+  font-size: 1.35rem;
+}
+
+.empty-state h3,
+.empty-message h3 {
+  max-width: 520px;
+  margin: 0;
+  color: var(--tinta);
+  font-size: 1.2rem;
+}
+
+.empty-state p,
+.empty-message p {
+  max-width: 510px;
+  margin: 0 0 8px;
+  color: var(--tinta-suave);
+  font-size: .83rem;
+  line-height: 1.75;
+}
+
+.empty-state .btn-primary,
+.empty-message .btn-primary { margin-top: 5px; }
+
+/* G. Ajustes ópticos de la barra lateral existente */
+.op-sidebar {
+  border-right-color: rgba(118, 89, 55, .18);
+  background: var(--pergamino);
+}
+
+.op-sidebar-link:focus-visible,
+.op-sidebar-section-toggle:focus-visible,
+.op-sidebar-collapse-toggle:focus-visible,
+.op-sidebar-logout:focus-visible {
+  outline: 3px solid rgba(79, 99, 50, .32);
+  outline-offset: 2px;
+}
+
+.op-sidebar-link.is-active {
+  box-shadow: inset 3px 0 0 var(--oliva);
+}
+
+.op-sidebar-mobile-trigger:hover {
+  border-color: var(--oliva-2);
+  background: var(--oliva-soft);
+}
+
+@media (max-width: 700px) {
+  .listas-tabs { gap: 6px; padding: 6px; }
+  .listas-tabs .lista-tab { flex-basis: 100%; justify-content: flex-start; padding-inline: 15px; }
+  #reviewForm .review-form-bottom { align-items: stretch; flex-direction: column; }
+  #reviewForm #calificacion { width: 100%; }
+  #reviewForm .btn-primary { width: 100%; margin-left: 0; }
+  .community-tools #filtroLectores { width: 100%; min-width: 0; }
+  .management-classification-grid { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  .empty-state, .empty-message { min-height: 205px; padding: 29px 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listas-tabs .lista-tab,
+  .listas-tabs .lista-tab > i,
+  #reviewForm #comentario,
+  #reviewForm #calificacion,
+  .community-tools #filtroLectores,
+  .management-layout .form-group input[type="file"]::file-selector-button {
+    transition: none !important;
+  }
+}
