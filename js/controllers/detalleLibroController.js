@@ -19,6 +19,7 @@ if (contenedor) {
     const formularioResena = document.getElementById("reviewForm");
     const listaResenas = document.getElementById("listaResenas");
     let usuarioActualId = null;
+    let urlRecursoActual = null;
 
     function mostrarMensaje(texto, tipo = "info") {
         if (window.Swal?.fire) {
@@ -87,18 +88,94 @@ if (contenedor) {
             recurso.hidden = true;
         }
 
-        const yaLeido = window.historialLectura.obtenerLecturas()
-            .some((registro) => String(registro.id) === String(libro.id));
-        const primeroPendiente = listasUsuario.obtener().pendientes[0];
-        const esPrimeroPendiente = String(primeroPendiente?.id) === String(libro.id);
-        botonLeido.disabled = true;
-        botonLeido.textContent = yaLeido
-            ? "Agregado a mis leídos"
-            : esPrimeroPendiente
-                ? "Completar (pendiente de habilitación)"
-                : "Agrega el libro a pendientes";
-        botonLeido.dataset.libroId = libro.id;
-        contenedor.hidden = false;
+    const yaLeido = window.historialLectura.obtenerLecturas()
+    .some((registro) => String(registro.id) === String(libro.id));
+
+    const pendientes = listasUsuario.obtener().pendientes;
+
+    const estaEnPendientes = pendientes.some(
+        (pendiente) => String(pendiente.id) === String(libro.id)
+    );
+
+    const primeroPendiente = pendientes[0];
+
+    const esPrimeroPendiente =
+        String(primeroPendiente?.id) === String(libro.id);
+
+    botonLeido.disabled = yaLeido || !esPrimeroPendiente;
+
+    if (yaLeido) {
+        botonLeido.textContent = "Agregado a mis leídos";
+    } else if (!estaEnPendientes) {
+        botonLeido.textContent = "Agrega el libro a pendientes";
+    } else if (esPrimeroPendiente) {
+        botonLeido.textContent = "Marcar como leído";
+    } else {
+        botonLeido.textContent = "Completa primero el libro anterior";
+    }
+
+    botonLeido.addEventListener("click", async () => {
+    const idLibro = botonLeido.dataset.libroId;
+
+    if (!idLibro || !usuarioActualId) {
+        mostrarMensaje("Debes iniciar sesión para completar una lectura.", "error");
+        return;
+    }
+
+    const pendientes = listasUsuario.obtener().pendientes;
+    const primeroPendiente = pendientes[0];
+
+    // Verificar nuevamente que sea el primer libro de la cola.
+    if (String(primeroPendiente?.id) !== String(idLibro)) {
+        mostrarMensaje(
+            "Debes completar primero el libro que encabeza tu lista de pendientes.",
+            "info"
+        );
+        return;
+    }
+
+    botonLeido.disabled = true;
+    botonLeido.textContent = "Guardando lectura...";
+
+    try {
+        const { error } = await supabase.rpc("complete_reading", {
+            p_book_id: idLibro
+        });
+
+        if (error) throw error;
+
+        // Actualizar las estructuras locales.
+        await listasUsuario.recargar();
+
+        // Actualizar la pila del historial.
+        await window.historialLectura.cargarHistorial();
+
+        // Actualizar el botón y el estado del libro.
+        renderizarLibro(window.libroDetalleActual, urlRecursoActual);
+
+        mostrarMensaje(
+            "¡Felicidades! El libro se agregó a tu historial de lectura.",
+            "success"
+        );
+
+    } catch (error) {
+        console.error("No se pudo completar la lectura:", error);
+
+        mostrarMensaje(
+            `No se pudo completar la lectura: ${error.message}`,
+            "error"
+        );
+
+        // Recuperar el estado correcto del botón.
+        try {
+            await listasUsuario.recargar();
+            await window.historialLectura.cargarHistorial();
+            renderizarLibro(window.libroDetalleActual, urlRecursoActual);
+        } catch (errorActualizacion) {
+            console.error("No se pudo actualizar el estado:", errorActualizacion);
+        }
+    }
+});
     }
 
     function actualizarPromedio(resenas) {
@@ -247,8 +324,8 @@ if (contenedor) {
                 rutaRecurso: data.resource_path,
                 nombreGenero: categoriaGenero?.name || "Sin género"
             };
-            const urlRecurso = await obtenerUrlRecurso(data);
-            renderizarLibro(libro, urlRecurso);
+            urlRecursoActual = await obtenerUrlRecurso(data);
+            renderizarLibro(libro, urlRecursoActual);
             await cargarResenas();
         } catch (error) {
             console.error("No se pudo cargar el detalle del libro:", error);

@@ -185,8 +185,13 @@ async function eliminar(tipo, idLibro) {
     else colaPendientes.eliminar(idLibro);
 }
 
+async function recargar() {
+    usuarioId = null;
+    return await asegurarListasCargadas();
+}
+
 export const listasUsuario = {
-    inicializar: asegurarListasCargadas,
+    inicializar: asegurarListasCargadas, recargar,
     obtener() {
         return {
             favoritos: [...favoritos.values()],
