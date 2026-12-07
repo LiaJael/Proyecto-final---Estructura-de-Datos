@@ -23,6 +23,19 @@ export class Libro {
             .map((relacion) => relacion.categories)
             .filter(Boolean);
 
+        this.categoriaPrincipal = this.categorias.find(
+            (categoria) => categoria.category_type === "category"
+        ) ?? null;
+        this.categoriaPrincipalId = this.categoriaPrincipal?.id ?? null;
+        this.generos = this.categorias.filter(
+            (categoria) => categoria.category_type === "genre"
+        );
+        this.generoIds = this.generos.map((genero) => genero.id);
+        this.temas = this.categorias.filter(
+            (categoria) => categoria.category_type === "topic"
+        );
+        this.temaIds = this.temas.map((tema) => tema.id);
+
         this.genero = this.categorias.find(
             (categoria) => categoria.category_type === "genre"
         ) ?? null;

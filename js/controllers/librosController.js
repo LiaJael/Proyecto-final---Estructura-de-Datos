@@ -1,5 +1,5 @@
 import {
-    obtenerGeneros,
+    obtenerClasificaciones,
     obtenerLibros,
     crearLibro,
     actualizarLibro,
@@ -18,7 +18,9 @@ const formulario = document.getElementById("formularioLibro");
 
 if (formulario) {
     const campoId = document.getElementById("libroId");
-    const campoGenero = document.getElementById("generoLibro");
+    const campoCategoriaPrincipal = document.getElementById("categoriaPrincipalLibro");
+    const campoGeneros = document.getElementById("generosLibro");
+    const campoTemas = document.getElementById("temasLibro");
     const tabla = document.getElementById("tablaLibros");
     const busqueda = document.getElementById("buscarGestion");
     const botonGuardar = formulario.querySelector('button[type="submit"]');
@@ -26,7 +28,7 @@ if (formulario) {
 
     let listaLibros = new ListaEnlazada();
     let libros = [];
-    let generos = [];
+    let clasificaciones = [];
     let usuarioId = null;
 
     function crearCelda(texto) {
@@ -37,7 +39,7 @@ if (formulario) {
 
     function actualizarEstadisticas(lista = libros) {
         document.getElementById("totalLibros").textContent = lista.length;
-        document.getElementById("totalCategorias").textContent = generos.length;
+        document.getElementById("totalCategorias").textContent = clasificaciones.length;
         document.getElementById("librosConRecurso").textContent =
             lista.filter((libro) => Boolean(libro.urlRecurso)).length;
     }
@@ -98,19 +100,35 @@ if (formulario) {
         actualizarEstadisticas();
     }
 
-    function llenarGeneros() {
-        campoGenero.replaceChildren();
-        const opcionInicial = document.createElement("option");
-        opcionInicial.value = "";
-        opcionInicial.textContent = "Selecciona un género";
-        campoGenero.appendChild(opcionInicial);
+    function llenarClasificaciones() {
+        campoCategoriaPrincipal.replaceChildren(new Option("Selecciona una categoría principal", ""));
+        campoGeneros.replaceChildren();
+        campoTemas.replaceChildren();
+        const agregarOpciones = (campo, tipo) => {
+            clasificaciones
+                .filter((clasificacion) => clasificacion.category_type === tipo)
+                .forEach((clasificacion) => {
+                    const opcion = document.createElement("option");
+                    opcion.value = clasificacion.id;
+                    opcion.textContent = clasificacion.name;
+                    campo.appendChild(opcion);
+                });
+        };
 
-        for (const genero of generos) {
-            const opcion = document.createElement("option");
-            opcion.value = genero.id;
-            opcion.textContent = genero.name;
-            campoGenero.appendChild(opcion);
-        }
+        agregarOpciones(campoCategoriaPrincipal, "category");
+        agregarOpciones(campoGeneros, "genre");
+        agregarOpciones(campoTemas, "topic");
+    }
+
+    function obtenerSeleccionados(campo) {
+        return [...campo.selectedOptions].map((opcion) => opcion.value);
+    }
+
+    function seleccionarValores(campo, valores) {
+        const seleccionados = new Set(valores.map((valor) => String(valor)));
+        [...campo.options].forEach((opcion) => {
+            opcion.selected = seleccionados.has(String(opcion.value));
+        });
     }
 
     function filtrarTabla() {
@@ -134,7 +152,9 @@ if (formulario) {
         document.getElementById("autorLibro").value = libro.autor;
         document.getElementById("anioLibro").value = libro.anio ?? "";
         document.getElementById("editorialLibro").value = libro.editorial ?? "";
-        campoGenero.value = libro.generoId ?? "";
+        campoCategoriaPrincipal.value = libro.categoriaPrincipalId ?? "";
+        seleccionarValores(campoGeneros, libro.generoIds);
+        seleccionarValores(campoTemas, libro.temaIds);
         document.getElementById("sinopsisLibro").value = libro.descripcion;
         document.getElementById("portadaLibro").value = "";
         document.getElementById("recursoPdfLibro").value = "";
@@ -154,8 +174,8 @@ if (formulario) {
 
     async function cargarDatos() {
         try {
-            [generos, libros] = await Promise.all([
-                obtenerGeneros(),
+            [clasificaciones, libros] = await Promise.all([
+                obtenerClasificaciones(),
                 obtenerLibros()
             ]);
             const usuarioActual = await obtenerUsuarioActual();
@@ -163,7 +183,7 @@ if (formulario) {
             listaLibros = new ListaEnlazada();
             libros.forEach((libro) => listaLibros.insertar(libro));
             libros = listaLibros.recorrer();
-            llenarGeneros();
+            llenarClasificaciones();
             renderizarTabla();
         } catch (error) {
             console.error("Error al cargar la gestión de libros:", error);
@@ -179,7 +199,9 @@ if (formulario) {
             autor: document.getElementById("autorLibro").value,
             anio: document.getElementById("anioLibro").value,
             editorial: document.getElementById("editorialLibro").value,
-            categoryId: campoGenero.value,
+            categoriaPrincipalId: campoCategoriaPrincipal.value,
+            generoIds: obtenerSeleccionados(campoGeneros),
+            temaIds: obtenerSeleccionados(campoTemas),
             descripcion: document.getElementById("sinopsisLibro").value,
             portada: document.getElementById("portadaLibro").files?.[0] || null,
             archivoPdf: document.getElementById("recursoPdfLibro").files?.[0] || null,

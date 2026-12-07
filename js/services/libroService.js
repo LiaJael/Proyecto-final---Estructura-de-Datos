@@ -20,6 +20,88 @@ const TIPOS_IMAGEN = new Set(["image/jpeg", "image/png", "image/webp"]);
 const TAMANO_MAXIMO_IMAGEN = 5 * 1024 * 1024;
 const TAMANO_MAXIMO_PDF = 20 * 1024 * 1024;
 
+function normalizarIds(ids) {
+    return [...new Set((Array.isArray(ids) ? ids : [ids])
+        .map((id) => String(id || "").trim())
+        .filter(Boolean))];
+}
+
+function obtenerClasificacionesSeleccionadas(datos) {
+    return {
+        categoriaPrincipalId: String(datos.categoriaPrincipalId || "").trim(),
+        generoIds: normalizarIds(datos.generoIds),
+        temaIds: normalizarIds(datos.temaIds)
+    };
+}
+
+function validarClasificaciones(datos, clasificaciones) {
+    const seleccionadas = obtenerClasificacionesSeleccionadas(datos);
+    if (!seleccionadas.categoriaPrincipalId) throw new Error("Selecciona una categoria principal.");
+    if (!seleccionadas.generoIds.length) throw new Error("Selecciona al menos un genero.");
+    if (!seleccionadas.temaIds.length) throw new Error("Selecciona al menos un tema o etiqueta.");
+
+    const porId = new Map(clasificaciones.map((clasificacion) => [
+        String(clasificacion.id), clasificacion
+    ]));
+    const validarTipo = (id, tipo, etiqueta) => {
+        const clasificacion = porId.get(id);
+        if (!clasificacion || clasificacion.category_type !== tipo) {
+            throw new Error(`La seleccion de ${etiqueta} no corresponde al tipo de clasificacion permitido.`);
+        }
+    };
+
+    validarTipo(seleccionadas.categoriaPrincipalId, "category", "categoria principal");
+    seleccionadas.generoIds.forEach((id) => validarTipo(id, "genre", "genero"));
+    seleccionadas.temaIds.forEach((id) => validarTipo(id, "topic", "tema"));
+
+    const ids = [seleccionadas.categoriaPrincipalId, ...seleccionadas.generoIds, ...seleccionadas.temaIds];
+    if (new Set(ids).size !== ids.length) {
+        throw new Error("Una clasificacion no puede pertenecer a mas de un grupo.");
+    }
+    return seleccionadas;
+}
+
+function relacionesDeClasificaciones(bookId, seleccionadas) {
+    return [
+        seleccionadas.categoriaPrincipalId,
+        ...seleccionadas.generoIds,
+        ...seleccionadas.temaIds
+    ].map((categoryId) => ({ book_id: bookId, category_id: categoryId }));
+}
+
+function idsDeRelaciones(relaciones) {
+    return new Set(relaciones.map((relacion) => String(relacion.category_id)));
+}
+
+function datosDeLibroAnterior(existente) {
+    return {
+        title: existente.title,
+        author: existente.author,
+        publisher: existente.publisher,
+        publication_year: existente.publication_year,
+        description: existente.description,
+        cover_path: existente.cover_path,
+        resource_type: existente.resource_type,
+        resource_url: existente.resource_url,
+        resource_path: existente.resource_path
+    };
+}
+
+async function revertirRelaciones(id, agregadas, eliminadas) {
+    const errores = [];
+    if (agregadas.length) {
+        const { error } = await supabase.from("book_categories")
+            .delete().eq("book_id", id).in("category_id", agregadas);
+        if (error) errores.push(`No se pudieron revertir las relaciones nuevas: ${error.message}`);
+    }
+    if (eliminadas.length) {
+        const { error } = await supabase.from("book_categories")
+            .insert(eliminadas.map((categoryId) => ({ book_id: id, category_id: categoryId })));
+        if (error) errores.push(`No se pudieron restaurar las relaciones eliminadas: ${error.message}`);
+    }
+    return errores;
+}
+
 export async function obtenerUsuarioActual() {
     const { data, error } = await supabase.auth.getUser();
     if (error) throw error;
@@ -36,7 +118,6 @@ function validarDatosLibro(datos) {
     if (!datos.titulo?.trim() || !datos.autor?.trim()) {
         throw new Error("El título y el autor son obligatorios.");
     }
-    if (!datos.categoryId) throw new Error("Selecciona un género para el libro.");
     if (datos.anio) {
         const anio = Number(datos.anio);
         if (!Number.isInteger(anio) || anio < 1 || anio > 2200) {
@@ -154,16 +235,21 @@ function esRutaPropia(path, userId) {
     return Boolean(path && !/^https?:\/\//i.test(path) && path.startsWith(`${userId}/`));
 }
 
-/** Obtiene los géneros disponibles en el catálogo categories. */
-export async function obtenerGeneros() {
+/** Obtiene las clasificaciones disponibles en categories. */
+export async function obtenerClasificaciones() {
     const { data, error } = await supabase
         .from("categories")
         .select("id, name, category_type")
-        .eq("category_type", "genre")
+        .order("category_type")
         .order("name");
     if (error) throw error;
     return data;
 }
+
+export const obtenerGeneros = async () => {
+    const clasificaciones = await obtenerClasificaciones();
+    return clasificaciones.filter((clasificacion) => clasificacion.category_type === "genre");
+};
 
 /** Consulta los libros y su relación con categorías/géneros. */
 export async function obtenerLibros() {
@@ -184,9 +270,10 @@ export async function obtenerLibros() {
     }
 }
 
-/** Registra un libro y su relación con un género. */
+/** Registra un libro y todas sus clasificaciones. */
 export async function crearLibro(datos) {
     validarDatosLibro(datos);
+    const seleccionadas = validarClasificaciones(datos, await obtenerClasificaciones());
     const usuario = await obtenerUsuarioAutenticado();
     const recursos = await subirRecursos(datos, usuario.id);
     const nuevoLibro = {
@@ -206,7 +293,7 @@ export async function crearLibro(datos) {
 
     const { error: errorRelacion } = await supabase
         .from("book_categories")
-        .insert({ book_id: libro.id, category_id: datos.categoryId });
+        .insert(relacionesDeClasificaciones(libro.id, seleccionadas));
     if (errorRelacion) {
         const { data: libroEliminado, error: errorCompensacion } = await supabase
             .from("books")
@@ -220,14 +307,15 @@ export async function crearLibro(datos) {
         } else {
             errores.push(...await limpiarArchivos(recursos.archivos));
         }
-        throw agregarErroresLimpieza(`No se pudo asociar el libro con su género: ${errorRelacion.message}`, errores);
+        throw agregarErroresLimpieza(`No se pudieron asociar las clasificaciones: ${errorRelacion.message}`, errores);
     }
     return libro.id;
 }
 
-/** Actualiza los campos permitidos de un libro propio y su género. */
+/** Actualiza los campos permitidos de un libro propio y sincroniza sus clasificaciones. */
 export async function actualizarLibro(id, datos) {
     validarDatosLibro(datos);
+    const seleccionadas = validarClasificaciones(datos, await obtenerClasificaciones());
     const usuario = await obtenerUsuarioAutenticado();
     const { data: existente, error: errorExistente } = await supabase
         .from("books")
@@ -248,17 +336,19 @@ export async function actualizarLibro(id, datos) {
         throw agregarErroresLimpieza(errorRelaciones.message, errores);
     }
 
-    const yaTieneGenero = relacionesActuales.some((relacion) => relacion.category_id === datos.categoryId);
-    let relacionNuevaInsertada = false;
-    if (!yaTieneGenero) {
-        const { error } = await supabase
-            .from("book_categories")
-            .insert({ book_id: id, category_id: datos.categoryId });
+    const actuales = idsDeRelaciones(relacionesActuales);
+    const deseadas = idsDeRelaciones(relacionesDeClasificaciones(id, seleccionadas));
+    const relacionesAgregadas = [...deseadas].filter((categoryId) => !actuales.has(categoryId));
+    const relacionesEliminadas = [...actuales].filter((categoryId) => !deseadas.has(categoryId));
+
+    if (relacionesAgregadas.length) {
+        const { error } = await supabase.from("book_categories").insert(
+            relacionesAgregadas.map((categoryId) => ({ book_id: id, category_id: categoryId }))
+        );
         if (error) {
             const errores = await limpiarArchivos(recursos.archivos);
             throw agregarErroresLimpieza(error.message, errores);
         }
-        relacionNuevaInsertada = true;
     }
 
     const { data: libroActualizado, error: errorActualizacion } = await supabase
@@ -269,14 +359,7 @@ export async function actualizarLibro(id, datos) {
         .maybeSingle();
     if (errorActualizacion || !libroActualizado) {
         const errores = [];
-        if (relacionNuevaInsertada) {
-            const { error } = await supabase
-                .from("book_categories")
-                .delete()
-                .eq("book_id", id)
-                .eq("category_id", datos.categoryId);
-            if (error) errores.push(`No se pudo revertir el género: ${error.message}`);
-        }
+        errores.push(...await revertirRelaciones(id, relacionesAgregadas, []));
         errores.push(...await limpiarArchivos(recursos.archivos));
         throw agregarErroresLimpieza(
             errorActualizacion?.message || "No tienes permiso para editar este libro o el registro ya no existe.",
@@ -284,48 +367,25 @@ export async function actualizarLibro(id, datos) {
         );
     }
 
-    const relacionesEliminadas = [];
-    for (const relacion of relacionesActuales) {
-        if (relacion.category_id === datos.categoryId) continue;
+    const relacionesEliminadasAplicadas = [];
+    for (const categoryId of relacionesEliminadas) {
         const { error } = await supabase
             .from("book_categories")
             .delete()
             .eq("book_id", id)
-            .eq("category_id", relacion.category_id);
+            .eq("category_id", categoryId);
         if (error) {
             const { error: errorRollback } = await supabase.from("books").update({
-                title: existente.title,
-                author: existente.author,
-                publisher: existente.publisher,
-                publication_year: existente.publication_year,
-                description: existente.description,
-                cover_path: existente.cover_path,
-                resource_type: existente.resource_type,
-                resource_url: existente.resource_url,
-                resource_path: existente.resource_path
+                ...datosDeLibroAnterior(existente)
             }).eq("id", id);
-            const errores = [];
-            if (errorRollback) errores.push(`No se pudieron revertir los datos del libro: ${errorRollback.message}`);
-            for (const categoriaEliminada of relacionesEliminadas) {
-                const { error: errorRestauracion } = await supabase
-                    .from("book_categories")
-                    .insert({ book_id: id, category_id: categoriaEliminada });
-                if (errorRestauracion) {
-                    errores.push(`No se pudo restaurar la relación con el género ${categoriaEliminada}: ${errorRestauracion.message}`);
-                }
-            }
-            if (relacionNuevaInsertada) {
-                const { error: errorGenero } = await supabase
-                    .from("book_categories")
-                    .delete()
-                    .eq("book_id", id)
-                    .eq("category_id", datos.categoryId);
-                if (errorGenero) errores.push(`No se pudo revertir el género: ${errorGenero.message}`);
-            }
+            const errores = errorRollback
+                ? [`No se pudieron revertir los datos del libro: ${errorRollback.message}`]
+                : [];
+            errores.push(...await revertirRelaciones(id, relacionesAgregadas, relacionesEliminadasAplicadas));
             if (!errorRollback) errores.push(...await limpiarArchivos(recursos.archivos));
             throw agregarErroresLimpieza(error.message, errores);
         }
-        relacionesEliminadas.push(relacion.category_id);
+        relacionesEliminadasAplicadas.push(categoryId);
     }
 
     const archivosAnteriores = [];

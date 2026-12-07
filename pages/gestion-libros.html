@@ -102,16 +102,22 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="generoLibro">Género</label
-                        ><select id="generoLibro" required>
-                            <option value="">Selecciona un género</option>
-                            <option>Romance</option>
-                            <option>Fantasía</option>
-                            <option>Misterio</option>
-                            <option>Literatura</option>
-                            <option>Ciencia</option>
-                            <option>Historia</option>
+                        <label for="categoriaPrincipalLibro">Categoría principal</label
+                        ><select id="categoriaPrincipalLibro" required>
+                            <option value="">Selecciona una categoría principal</option>
                         </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="generosLibro">Géneros</label
+                        ><select id="generosLibro" multiple required size="5" aria-describedby="ayudaGenerosLibro">
+                        </select>
+                        <small id="ayudaGenerosLibro">Selecciona uno o varios géneros. Usa Ctrl o Cmd para seleccionar varias opciones.</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="temasLibro">Temas o etiquetas</label
+                        ><select id="temasLibro" multiple required size="5" aria-describedby="ayudaTemasLibro">
+                        </select>
+                        <small id="ayudaTemasLibro">Selecciona uno o varios temas. Usa Ctrl o Cmd para seleccionar varias opciones.</small>
                     </div>
                     <div class="form-group">
                         <label for="sinopsisLibro">Sinopsis</label
