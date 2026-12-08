@@ -100,8 +100,11 @@ if (contenedor) {
                 libro.autor.toLocaleLowerCase("es").includes(termino) ||
                 libro.descripcion.toLocaleLowerCase("es").includes(termino);
 
-            const coincideGenero = !generoSeleccionado ||
-                libro.generoId === generoSeleccionado;
+                const coincideGenero = !generoSeleccionado || 
+                libro.generoIds.some(
+                        (generoId) => String(generoId) === String(generoSeleccionado)
+                    );
+
 
             return coincideTexto && coincideGenero;
         });

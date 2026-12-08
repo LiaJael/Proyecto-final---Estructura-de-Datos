@@ -1,6 +1,6 @@
 /**Modelo de dominio Libro.
  * Convierte el registro devuelto por Supabase en un objeto uniforme que puede utilizar el catálogo y la lista enlazada.
- */
+**/
 export class Libro {
     constructor(registro) {
         this.id = registro.id;
@@ -25,6 +25,7 @@ export class Libro {
         this.temas = this.categorias.filter((categoria) => categoria.category_type === "topic" );
         this.temaIds = this.temas.map((tema) => tema.id);
         this.nombreTemas = this.temas.map((tema) => tema.name).join(", ");
+        
         this.genero = this.categorias.find((categoria) => categoria.category_type === "genre" ) ?? null;
         this.generoId = this.genero?.id ?? null;
         this.nombreGenero = this.genero?.name ?? "Sin género";
